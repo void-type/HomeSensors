@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import type {
   IItemSetOfIFailure,
   UtilityBillSaveItem,
@@ -8,9 +7,10 @@ import type {
 import type { HttpResponse } from '@/api/http-client';
 import type { ModalParameters } from '@/models/ModalParameters';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
-import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import { toNumberOrNull } from '@/models/FormatHelper';
 import { formatCurrency, formatNumber, monthNames } from '@/models/UtilityFormatHelper';
@@ -75,6 +75,8 @@ function isCellDirty(utilityId: number, month: number) {
 const dirtyKeys = computed(() => Object.keys(data.cells).filter(key => serializeCell(data.cells[key]!) !== data.originals[key]));
 
 const hasDirty = computed(() => dirtyKeys.value.length > 0);
+
+useUnsavedChangesGuard(hasDirty);
 
 function isMonthDisabled(month: number) {
   // Allow entering up to one month ahead of the current month.
@@ -181,7 +183,7 @@ async function saveAll() {
   }
 }
 
-function confirmDiscard(onConfirm: () => void, onCancel?: () => void) {
+function confirmDiscard(onConfirm: () => void) {
   if (!hasDirty.value) {
     onConfirm();
     return;
@@ -191,7 +193,6 @@ function confirmDiscard(onConfirm: () => void, onCancel?: () => void) {
     title: 'Unsaved changes',
     description: 'You have unsaved changes. Do you really want to discard them?',
     okAction: onConfirm,
-    cancelAction: onCancel,
   };
   appStore.showModal(parameters);
 }
@@ -235,40 +236,7 @@ function focusNextRow(event: KeyboardEvent, utilityId: number, month: number, fi
   }
 }
 
-function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (hasDirty.value) {
-    event.preventDefault();
-    event.returnValue = '';
-    return '';
-  }
-  return null;
-}
-
-function beforeRouteChange(
-  to: RouteLocationNormalized,
-  from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-) {
-  // Year changes are confirmed in changeYear and only change the query string.
-  if (to.name === from.name) {
-    next();
-    return;
-  }
-
-  confirmDiscard(() => next(), () => next(false));
-}
-
-onBeforeRouteUpdate(beforeRouteChange);
-onBeforeRouteLeave(beforeRouteChange);
-
-onMounted(async () => {
-  await loadYear();
-  window.addEventListener('beforeunload', handleBeforeUnload);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', handleBeforeUnload);
-});
+onMounted(loadYear);
 </script>
 
 <template>

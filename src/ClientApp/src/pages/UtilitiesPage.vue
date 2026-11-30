@@ -1,14 +1,13 @@
 <script lang="ts" setup>
-import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import type { IItemSetOfIFailure, UtilityResponse } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
 import type { ModalParameters } from '@/models/ModalParameters';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { Collapse } from 'bootstrap';
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { ChromePicker, tinycolor } from 'vue-color';
-import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import useAppStore from '@/stores/appStore';
 import useMessageStore from '@/stores/messageStore';
@@ -34,6 +33,8 @@ const data = reactive({
   originalUtilities: new Map<number, string>(),
   hasDirtyUtilities: false,
 });
+
+useUnsavedChangesGuard(() => data.hasDirtyUtilities);
 
 const searchText = ref('');
 
@@ -85,16 +86,6 @@ function isUtilityDirty(utility: UtilityResponse): boolean {
 
 function updateDirtyState() {
   data.hasDirtyUtilities = data.utilities.some(utility => isUtilityDirty(utility));
-}
-
-function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (data.hasDirtyUtilities) {
-    event.preventDefault();
-
-    event.returnValue = '';
-    return '';
-  }
-  return null;
 }
 
 function onUtilityInput() {
@@ -221,34 +212,8 @@ async function saveAllDirty() {
   }
 }
 
-function beforeRouteChange(
-  to: RouteLocationNormalized,
-  from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-) {
-  if (data.hasDirtyUtilities) {
-    const parameters: ModalParameters = {
-      title: 'Unsaved changes',
-      description: 'You have unsaved changes. Do you really want to leave?',
-      okAction: () => next(),
-      cancelAction: () => next(false),
-    };
-    appStore.showModal(parameters);
-  } else {
-    next();
-  }
-}
-
-onBeforeRouteUpdate(beforeRouteChange);
-onBeforeRouteLeave(beforeRouteChange);
-
 onMounted(async () => {
   await getUtilities();
-  window.addEventListener('beforeunload', handleBeforeUnload);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', handleBeforeUnload);
 });
 </script>
 

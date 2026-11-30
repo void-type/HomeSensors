@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import type {
   IItemSetOfIFailure,
   TemperatureDeviceResponse,
@@ -10,9 +9,9 @@ import type { ModalParameters } from '@/models/ModalParameters';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { Collapse } from 'bootstrap';
 import { storeToRefs } from 'pinia';
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
-import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import DateHelper from '@/models/DateHelper';
 import { formatTempWithUnit } from '@/models/TempFormatHelper';
@@ -32,6 +31,8 @@ const data = reactive({
   originalDevices: new Map<number, string>(),
   hasDirtyDevices: false,
 });
+
+useUnsavedChangesGuard(() => data.hasDirtyDevices);
 
 const searchText = ref('');
 
@@ -90,16 +91,6 @@ function isDeviceDirty(device: TemperatureDeviceResponse): boolean {
 
 function updateDirtyState() {
   data.hasDirtyDevices = data.devices.some(device => isDeviceDirty(device));
-}
-
-function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (data.hasDirtyDevices) {
-    event.preventDefault();
-
-    event.returnValue = '';
-    return '';
-  }
-  return null;
 }
 
 async function getDevices() {
@@ -256,35 +247,9 @@ async function saveAllDirty() {
   }
 }
 
-function beforeRouteChange(
-  to: RouteLocationNormalized,
-  from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-) {
-  if (data.hasDirtyDevices) {
-    const parameters: ModalParameters = {
-      title: 'Unsaved changes',
-      description: 'You have unsaved changes. Do you really want to leave?',
-      okAction: () => next(),
-      cancelAction: () => next(false),
-    };
-    appStore.showModal(parameters);
-  } else {
-    next();
-  }
-}
-
-onBeforeRouteUpdate(beforeRouteChange);
-onBeforeRouteLeave(beforeRouteChange);
-
 onMounted(async () => {
   await getLocations();
   await getDevices();
-  window.addEventListener('beforeunload', handleBeforeUnload);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', handleBeforeUnload);
 });
 </script>
 

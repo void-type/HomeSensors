@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import type {
   CategoryResponse,
   IItemSetOfIFailure,
@@ -9,10 +8,10 @@ import type { HttpResponse } from '@/api/http-client';
 import type { ModalParameters } from '@/models/ModalParameters';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { Collapse } from 'bootstrap';
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { ChromePicker, tinycolor } from 'vue-color';
-import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import { toNumberOrNull } from '@/models/FormatHelper';
 import { formatTempWithUnitOrEmpty } from '@/models/TempFormatHelper';
@@ -35,6 +34,8 @@ const data = reactive({
   originalLocations: new Map<number, string>(),
   hasDirtyLocations: false,
 });
+
+useUnsavedChangesGuard(() => data.hasDirtyLocations);
 
 const searchText = ref('');
 
@@ -91,16 +92,6 @@ function isLocationDirty(location: TemperatureLocationResponse): boolean {
 
 function updateDirtyState() {
   data.hasDirtyLocations = data.locations.some(location => isLocationDirty(location));
-}
-
-function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (data.hasDirtyLocations) {
-    event.preventDefault();
-
-    event.returnValue = '';
-    return '';
-  }
-  return null;
 }
 
 function onLocationInput() {
@@ -260,35 +251,9 @@ async function saveAllDirty() {
   }
 }
 
-function beforeRouteChange(
-  to: RouteLocationNormalized,
-  from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-) {
-  if (data.hasDirtyLocations) {
-    const parameters: ModalParameters = {
-      title: 'Unsaved changes',
-      description: 'You have unsaved changes. Do you really want to leave?',
-      okAction: () => next(),
-      cancelAction: () => next(false),
-    };
-    appStore.showModal(parameters);
-  } else {
-    next();
-  }
-}
-
-onBeforeRouteUpdate(beforeRouteChange);
-onBeforeRouteLeave(beforeRouteChange);
-
 onMounted(async () => {
   await getLocations();
   await getCategories();
-  window.addEventListener('beforeunload', handleBeforeUnload);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', handleBeforeUnload);
 });
 </script>
 
