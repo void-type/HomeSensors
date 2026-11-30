@@ -8,6 +8,7 @@ public static class CacheHelpers
     public const string TemperatureDeviceAllCacheTag = "TemperatureDevice|All";
     public const string TemperatureLocationAllCacheTag = "TemperatureLocation|All";
     public const string CategoryAllCacheTag = "Category|All";
+    public const string UtilityAllCacheTag = "Utility|All";
 
     public static string BuildCacheKey(params object[] cacheKeyParts)
     {

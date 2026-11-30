@@ -122,6 +122,33 @@ const router = createRouter({
       meta: { title: 'Cameras' },
     },
     {
+      path: '/utilities',
+      name: 'utilities',
+      component: () => import('@/pages/UtilityGraphsPage.vue'),
+      meta: { title: 'Utilities' },
+    },
+    {
+      path: '/utility-bills',
+      name: 'utilityBills',
+      component: () => import('@/pages/UtilityBillsPage.vue'),
+      props: (route) => {
+        const year = Number(route.query.year);
+
+        return {
+          initialYear: Number.isInteger(year)
+            ? year
+            : undefined,
+        };
+      },
+      meta: { title: 'Utility Bills' },
+    },
+    {
+      path: '/utility-admin',
+      name: 'utilitiesMain',
+      component: () => import('@/pages/UtilitiesPage.vue'),
+      meta: { title: 'Utility Setup' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: { name: 'home' },
       meta: { title: 'Current Temperatures' },

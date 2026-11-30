@@ -22,6 +22,7 @@ import type {AppVersion,
   EmailRecipientResponse,
   EmailRecipientSaveRequest,
   EmailRecipientsDeleteParams,
+  EntityMessageOfInteger,
   EntityMessageOfLong,
   EntityMessageOfString,
   IItemSetOfIFailure,
@@ -37,6 +38,16 @@ import type {AppVersion,
   TemperatureReadingsGetCurrentReadingForLocationParams,
   TemperatureTimeSeriesRequest,
   TemperatureTimeSeriesResponse,
+  UtilitiesDeleteParams,
+  UtilityBillResponse,
+  UtilityBillsGetMonthlyReportParams,
+  UtilityBillsGetYearlyReportParams,
+  UtilityBillsGetYearParams,
+  UtilityBillYearSaveRequest,
+  UtilityMonthlyReportResponse,
+  UtilityResponse,
+  UtilitySaveRequest,
+  UtilityYearlyReportResponse,
   WaterLeakDeviceResponse,
   WaterLeakDeviceSaveRequest,
   WaterLeakDevicesDeleteParams,
@@ -510,6 +521,139 @@ export class Api<
       method: "POST",
       body: data,
       type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Utilities
+   * @name UtilitiesGetAll
+   * @request GET:/api/utilities/all
+   * @response `200` `(UtilityResponse)[]`
+   * @response `400` `IItemSetOfIFailure`
+   */
+  utilitiesGetAll = (params: RequestParams = {}) =>
+    this.request<UtilityResponse[], IItemSetOfIFailure>({
+      path: `/api/utilities/all`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Utilities
+   * @name UtilitiesSave
+   * @request POST:/api/utilities
+   * @response `200` `EntityMessageOfLong`
+   * @response `400` `IItemSetOfIFailure`
+   */
+  utilitiesSave = (data: UtilitySaveRequest, params: RequestParams = {}) =>
+    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+      path: `/api/utilities`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Utilities
+   * @name UtilitiesDelete
+   * @request DELETE:/api/utilities/{id}
+   * @response `200` `EntityMessageOfLong`
+   * @response `400` `IItemSetOfIFailure`
+   */
+  utilitiesDelete = (
+    { id }: UtilitiesDeleteParams,
+    params: RequestParams = {},
+  ) =>
+    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+      path: `/api/utilities/${id}`,
+      method: "DELETE",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags UtilityBills
+   * @name UtilityBillsGetYear
+   * @request GET:/api/utility-bills/year/{year}
+   * @response `200` `(UtilityBillResponse)[]`
+   * @response `400` `IItemSetOfIFailure`
+   */
+  utilityBillsGetYear = (
+    { year }: UtilityBillsGetYearParams,
+    params: RequestParams = {},
+  ) =>
+    this.request<UtilityBillResponse[], IItemSetOfIFailure>({
+      path: `/api/utility-bills/year/${year}`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags UtilityBills
+   * @name UtilityBillsSaveYear
+   * @request POST:/api/utility-bills/year
+   * @response `200` `EntityMessageOfInteger`
+   * @response `400` `IItemSetOfIFailure`
+   */
+  utilityBillsSaveYear = (
+    data: UtilityBillYearSaveRequest,
+    params: RequestParams = {},
+  ) =>
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+      path: `/api/utility-bills/year`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags UtilityBills
+   * @name UtilityBillsGetMonthlyReport
+   * @request GET:/api/utility-bills/report/monthly
+   * @response `200` `UtilityMonthlyReportResponse`
+   * @response `400` `IItemSetOfIFailure`
+   */
+  utilityBillsGetMonthlyReport = (
+    query: UtilityBillsGetMonthlyReportParams = {},
+    params: RequestParams = {},
+  ) =>
+    this.request<UtilityMonthlyReportResponse, IItemSetOfIFailure>({
+      path: `/api/utility-bills/report/monthly`,
+      method: "GET",
+      query: query,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags UtilityBills
+   * @name UtilityBillsGetYearlyReport
+   * @request GET:/api/utility-bills/report/yearly
+   * @response `200` `UtilityYearlyReportResponse`
+   * @response `400` `IItemSetOfIFailure`
+   */
+  utilityBillsGetYearlyReport = (
+    query: UtilityBillsGetYearlyReportParams = {},
+    params: RequestParams = {},
+  ) =>
+    this.request<UtilityYearlyReportResponse, IItemSetOfIFailure>({
+      path: `/api/utility-bills/report/yearly`,
+      method: "GET",
+      query: query,
       format: "json",
       ...params,
     });

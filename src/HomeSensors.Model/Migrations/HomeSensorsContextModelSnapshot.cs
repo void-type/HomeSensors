@@ -17,7 +17,7 @@ namespace HomeSensors.Model.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.10")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -261,6 +261,82 @@ namespace HomeSensors.Model.Migrations
                     b.ToTable("TemperatureReading", (string)null);
                 });
 
+            modelBuilder.Entity("HomeSensors.Model.Utilities.Entities.Utility", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsageUnit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("Order");
+
+                    b.ToTable("Utility", (string)null);
+                });
+
+            modelBuilder.Entity("HomeSensors.Model.Utilities.Entities.UtilityBill", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("Cost")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal?>("Usage")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<long>("UtilityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UtilityId", "Year", "Month")
+                        .IsUnique();
+
+                    b.ToTable("UtilityBill", (string)null);
+                });
+
             modelBuilder.Entity("HomeSensors.Model.WaterLeak.Entities.WaterLeakDevice", b =>
                 {
                     b.Property<long>("Id")
@@ -325,6 +401,17 @@ namespace HomeSensors.Model.Migrations
                     b.Navigation("TemperatureLocation");
                 });
 
+            modelBuilder.Entity("HomeSensors.Model.Utilities.Entities.UtilityBill", b =>
+                {
+                    b.HasOne("HomeSensors.Model.Utilities.Entities.Utility", "Utility")
+                        .WithMany("Bills")
+                        .HasForeignKey("UtilityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Utility");
+                });
+
             modelBuilder.Entity("HomeSensors.Model.Categories.Entities.Category", b =>
                 {
                     b.Navigation("TemperatureLocations");
@@ -338,6 +425,11 @@ namespace HomeSensors.Model.Migrations
             modelBuilder.Entity("HomeSensors.Model.Temperature.Entities.TemperatureLocation", b =>
                 {
                     b.Navigation("TemperatureReadings");
+                });
+
+            modelBuilder.Entity("HomeSensors.Model.Utilities.Entities.Utility", b =>
+                {
+                    b.Navigation("Bills");
                 });
 #pragma warning restore 612, 618
         }

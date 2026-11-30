@@ -7,6 +7,7 @@ using HomeSensors.Model.Infrastructure.Emailing.Repositories;
 using HomeSensors.Model.Infrastructure.HomeAssistant;
 using HomeSensors.Model.Infrastructure.Mqtt;
 using HomeSensors.Model.Temperature;
+using HomeSensors.Model.Utilities;
 using HomeSensors.Model.WaterLeak;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -62,6 +63,7 @@ public static class DependencyInjection
         services.AddCameraServices(config);
         services.AddTemperatureServices(config);
         services.AddWaterLeakServices(config);
+        services.AddUtilityServices();
         services.AddHvacServices(config);
 
         return services;

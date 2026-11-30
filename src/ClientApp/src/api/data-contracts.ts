@@ -277,6 +277,125 @@ export interface TemperatureTimeSeriesRequest {
   trimHvacActionsToRequestedTimeRange: boolean;
 }
 
+export interface UtilityResponse {
+  /** @format int64 */
+  id?: number;
+  name?: string;
+  usageUnit?: string;
+  color?: string;
+  /** @format int32 */
+  order?: number;
+  isHidden?: boolean;
+}
+
+export interface UtilitySaveRequest {
+  /** @format int64 */
+  id?: number;
+  name?: string;
+  usageUnit?: string;
+  color?: string;
+  /** @format int32 */
+  order?: number;
+  isHidden?: boolean;
+}
+
+export interface UtilityBillResponse {
+  /** @format int64 */
+  id?: number;
+  /** @format int64 */
+  utilityId?: number;
+  /** @format int32 */
+  year?: number;
+  /** @format int32 */
+  month?: number;
+  /** @format decimal */
+  cost?: number | null;
+  /** @format decimal */
+  usage?: number | null;
+  notes?: string | null;
+}
+
+/** A UI-friendly message and the Id of the entity that was affected during an event. */
+export type EntityMessageOfInteger = UserMessage & {
+  /**
+   * The Id of the entity affected during an event.
+   * @format int32
+   */
+  id?: number;
+};
+
+export interface UtilityBillYearSaveRequest {
+  /** @format int32 */
+  year?: number;
+  bills?: UtilityBillSaveItem[];
+}
+
+/** One utility-month of the year grid. If cost, usage, and notes are all empty, the bill is removed. */
+export interface UtilityBillSaveItem {
+  /** @format int64 */
+  utilityId?: number;
+  /** @format int32 */
+  month?: number;
+  /** @format decimal */
+  cost?: number | null;
+  /** @format decimal */
+  usage?: number | null;
+  notes?: string | null;
+}
+
+/** Monthly cost and usage for one utility, or combined cost for all utilities when UtilityId is null. */
+export interface UtilityMonthlyReportResponse {
+  /** @format int64 */
+  utilityId?: number | null;
+  years?: UtilityMonthlyYearSeries[];
+}
+
+/** Twelve values per metric, January first. A null value means no data for that month. */
+export interface UtilityMonthlyYearSeries {
+  /** @format int32 */
+  year?: number;
+  cost?: (number | null)[];
+  usage?: (number | null)[];
+}
+
+export interface UtilityYearlyReportResponse {
+  /**
+   * The most recent year with any data.
+   * @format int32
+   */
+  latestYear?: number | null;
+  /**
+   * The most recent month with data within LatestYear.
+   * @format int32
+   */
+  latestMonth?: number | null;
+  years?: UtilityYearlyTotals[];
+}
+
+export interface UtilityYearlyTotals {
+  /** @format int32 */
+  year?: number;
+  /**
+   * How many distinct months of the year have data for any utility. Fewer than 12 means a partial year.
+   * @format int32
+   */
+  monthsWithData?: number;
+  /** @format decimal */
+  totalCost?: number | null;
+  utilities?: UtilityYearlyUtilityTotals[];
+}
+
+export interface UtilityYearlyUtilityTotals {
+  /** @format int64 */
+  utilityId?: number;
+  /** @format int32 */
+  monthsWithData?: number;
+  /** @format decimal */
+  cost?: number | null;
+  /** @format decimal */
+  usage?: number | null;
+}
+
 export interface WaterLeakDeviceResponse {
   /** @format int64 */
   id?: number;
@@ -357,6 +476,27 @@ export interface TemperatureLocationsDeleteParams {
 export interface TemperatureReadingsGetCurrentReadingForLocationParams {
   /** @format int64 */
   locationId: number;
+}
+
+export interface UtilitiesDeleteParams {
+  /** @format int64 */
+  id: number;
+}
+
+export interface UtilityBillsGetYearParams {
+  /** @format int32 */
+  year: number;
+}
+
+export interface UtilityBillsGetMonthlyReportParams {
+  /** @format int64 */
+  utilityId?: number | null;
+  years?: number[] | null;
+}
+
+export interface UtilityBillsGetYearlyReportParams {
+  /** @format int32 */
+  throughMonth?: number | null;
 }
 
 export interface WaterLeakDevicesDeleteParams {

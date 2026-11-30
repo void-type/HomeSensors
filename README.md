@@ -21,6 +21,8 @@ HomeSensors.Web - A web app for working with the data.
 - Shows live current readings on a dashboard via SignalR. If a reading is out of limit, a warning indicator flashes.
 - Time series line graph with selectable date range and locations using Chart.js.
 - Time series also populates a table showing min, max and average temps of each location queried.
+- Tracks monthly utility cost and usage (gas, electric, water, or any utility you add under Admin > Utility Setup). Enter bills on a year grid, then compare months across years and years against each other on the Utilities page.
+  - To load history from a spreadsheet, see `build/import/importUtilities.ps1`.
 - API data is cached using LazyCache.
 - Web API is automatically documented using Swagger.
 

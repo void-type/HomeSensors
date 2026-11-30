@@ -17,6 +17,16 @@
         Snapshots
       </router-link>
     </li>
+    <li class="nav-item">
+      <router-link :to="{ name: 'utilities' }" class="nav-link">
+        Utilities
+      </router-link>
+    </li>
+    <li class="nav-item">
+      <router-link :to="{ name: 'utilityBills' }" class="nav-link">
+        Bills
+      </router-link>
+    </li>
     <li class="nav-item dropdown">
       <a
         id="administrationDropdown"
@@ -62,6 +72,12 @@
         <li class="nav-item">
           <router-link :to="{ name: 'mqttDiscovery' }" class="dropdown-item">
             MQTT
+          </router-link>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <router-link :to="{ name: 'utilitiesMain' }" class="dropdown-item">
+            Utility Setup
           </router-link>
         </li>
         <li><hr class="dropdown-divider"></li>
