@@ -15,21 +15,21 @@ public class UtilityBillRepository(HomeSensorsContext data, TimeProvider timePro
 
     public async Task<List<UtilityBillResponse>> GetYearAsync(int year, CancellationToken cancellationToken)
     {
-        return (await data.UtilityBills
+        return await data.UtilityBills
             .TagWith(GetTag())
             .AsNoTracking()
-            .Where(x => x.Year == year)
+            .Where(x => x.Year == year && !x.Utility.IsHidden)
             .OrderBy(x => x.Month)
             .ThenBy(x => x.UtilityId)
-            .ToListAsync(cancellationToken))
-            .ConvertAll(x => new UtilityBillResponse(
-                id: x.Id,
-                utilityId: x.UtilityId,
-                year: x.Year,
-                month: x.Month,
-                cost: x.Cost,
-                usage: x.Usage,
-                notes: x.Notes));
+            .Select(x => new UtilityBillResponse(
+                x.Id,
+                x.UtilityId,
+                x.Year,
+                x.Month,
+                x.Cost,
+                x.Usage,
+                x.Notes))
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>
@@ -37,20 +37,22 @@ public class UtilityBillRepository(HomeSensorsContext data, TimeProvider timePro
     /// </summary>
     public async Task<IResult<EntityMessage<int>>> SaveYearAsync(UtilityBillYearSaveRequest request, CancellationToken cancellationToken)
     {
-        var failures = await ValidateAsync(request, cancellationToken);
+        var items = request.Bills ?? [];
+
+        var failures = await ValidateAsync(request.Year, items, cancellationToken);
 
         if (failures.Count > 0)
         {
             return Result.Fail<EntityMessage<int>>(failures);
         }
 
-        var utilityIds = request.Bills.Select(x => x.UtilityId).Distinct().ToList();
+        var utilityIds = items.Select(x => x.UtilityId).Distinct().ToList();
 
         var existingBills = await data.UtilityBills
             .Where(x => x.Year == request.Year && utilityIds.Contains(x.UtilityId))
             .ToListAsync(cancellationToken);
 
-        foreach (var item in request.Bills)
+        foreach (var item in items)
         {
             decimal? cost = item.Cost is null ? null : decimal.Round(item.Cost.Value, 2);
             decimal? usage = item.Usage is null ? null : decimal.Round(item.Usage.Value, 2);
@@ -96,9 +98,20 @@ public class UtilityBillRepository(HomeSensorsContext data, TimeProvider timePro
     /// </summary>
     public async Task<UtilityMonthlyReportResponse> GetMonthlyReportAsync(long? utilityId, IReadOnlyCollection<int> years, CancellationToken cancellationToken)
     {
-        var bills = await data.UtilityBills
-            .TagWith(GetTag())
-            .AsNoTracking()
+        var query = BillsWithData()
+            .TagWith(GetTag());
+
+        if (utilityId is not null)
+        {
+            query = query.Where(x => x.UtilityId == utilityId);
+        }
+
+        if (years.Count > 0)
+        {
+            query = query.Where(x => years.Contains(x.Year));
+        }
+
+        var bills = await WithoutNotes(query)
             .ToListAsync(cancellationToken);
 
         return UtilityReportBuilder.BuildMonthly(bills, utilityId, years);
@@ -109,32 +122,57 @@ public class UtilityBillRepository(HomeSensorsContext data, TimeProvider timePro
     /// </summary>
     public async Task<UtilityYearlyReportResponse> GetYearlyReportAsync(int? throughMonth, CancellationToken cancellationToken)
     {
-        var bills = await data.UtilityBills
-            .TagWith(GetTag())
-            .AsNoTracking()
+        // Not limited to throughMonth in the query because the latest month and years without data in range come from every bill.
+        var bills = await WithoutNotes(BillsWithData().TagWith(GetTag()))
             .ToListAsync(cancellationToken);
 
         return UtilityReportBuilder.BuildYearly(bills, throughMonth);
     }
 
-    private async Task<List<IFailure>> ValidateAsync(UtilityBillYearSaveRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// Bills of visible utilities that have a cost or usage.
+    /// </summary>
+    private IQueryable<UtilityBill> BillsWithData()
+    {
+        return data.UtilityBills
+            .AsNoTracking()
+            .Where(x => !x.Utility.IsHidden && (x.Cost != null || x.Usage != null));
+    }
+
+    // Reports don't use notes, so leave them out of the query. Must be the last step of the query.
+    private static IQueryable<UtilityBill> WithoutNotes(IQueryable<UtilityBill> query)
+    {
+        return query.Select(x => new UtilityBill
+        {
+            UtilityId = x.UtilityId,
+            Year = x.Year,
+            Month = x.Month,
+            Cost = x.Cost,
+            Usage = x.Usage,
+        });
+    }
+
+    private async Task<List<IFailure>> ValidateAsync(int year, List<UtilityBillSaveItem> items, CancellationToken cancellationToken)
     {
         var failures = new List<IFailure>();
 
         var maxYear = timeProvider.GetUtcNow().Year + 1;
 
-        if (request.Year < MinYear || request.Year > maxYear)
+        if (year < MinYear || year > maxYear)
         {
             failures.Add(new Failure($"Year must be between {MinYear} and {maxYear}.", "year"));
         }
 
+        var requestedUtilityIds = items.Select(x => x.UtilityId).Distinct().ToList();
+
         var knownUtilityIds = await data.Utilities
+            .Where(x => requestedUtilityIds.Contains(x.Id))
             .Select(x => x.Id)
             .ToListAsync(cancellationToken);
 
         var seen = new HashSet<(long UtilityId, int Month)>();
 
-        foreach (var item in request.Bills)
+        foreach (var item in items)
         {
             var handle = $"{item.UtilityId}-{item.Month}";
 

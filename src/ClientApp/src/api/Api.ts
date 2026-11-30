@@ -544,6 +544,22 @@ export class Api<
    * No description
    *
    * @tags Utilities
+   * @name UtilitiesGetActive
+   * @request GET:/api/utilities/active
+   * @response `200` `(UtilityResponse)[]`
+   * @response `400` `IItemSetOfIFailure`
+   */
+  utilitiesGetActive = (params: RequestParams = {}) =>
+    this.request<UtilityResponse[], IItemSetOfIFailure>({
+      path: `/api/utilities/active`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Utilities
    * @name UtilitiesSave
    * @request POST:/api/utilities
    * @response `200` `EntityMessageOfLong`

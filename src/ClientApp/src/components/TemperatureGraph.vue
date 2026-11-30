@@ -16,6 +16,7 @@ import annotationPlugin from 'chartjs-plugin-annotation';
 import { addHours, startOfMinute } from 'date-fns';
 import { storeToRefs } from 'pinia';
 import { computed, onMounted, onUnmounted, reactive, ref, watch, watchEffect } from 'vue';
+import useLatestRequest from '@/composables/useLatestRequest';
 import ApiHelper from '@/models/ApiHelper.ts';
 import DateHelper from '@/models/DateHelper.ts';
 import { trimAndTitleCase } from '@/models/FormatHelper.ts';
@@ -395,6 +396,8 @@ function setGraphData(
   lineChart = new Chart(element, config as any);
 }
 
+const beginTimeSeriesRequest = useLatestRequest();
+
 async function getTimeSeries(inputs: ITimeSeriesInputs) {
   const parameters = {
     startTime: DateHelper.dateTimeForApi(inputs.start),
@@ -404,8 +407,15 @@ async function getTimeSeries(inputs: ITimeSeriesInputs) {
     trimHvacActionsToRequestedTimeRange: true,
   };
 
+  const isLatest = beginTimeSeriesRequest();
+
   try {
     const response = await api().temperatureReadingsGetTimeSeries(parameters);
+
+    if (!isLatest()) {
+      return;
+    }
+
     data.graphSeries = response.data.locations || [];
     data.hvacActions = response.data.hvacActions || [];
   } catch (error) {

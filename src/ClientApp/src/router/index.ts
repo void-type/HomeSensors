@@ -131,15 +131,6 @@ const router = createRouter({
       path: '/utility-bills',
       name: 'utilityBills',
       component: () => import('@/pages/UtilityBillsPage.vue'),
-      props: (route) => {
-        const year = Number(route.query.year);
-
-        return {
-          initialYear: Number.isInteger(year)
-            ? year
-            : undefined,
-        };
-      },
       meta: { title: 'Utility Bills' },
     },
     {

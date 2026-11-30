@@ -22,6 +22,16 @@ public class UtilitiesController(UtilityRepository utilityRepository) : Controll
             .MapAsync(HttpResponder.Respond);
     }
 
+    [HttpGet]
+    [Route("active")]
+    [ProducesResponseType(typeof(List<UtilityResponse>), 200)]
+    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
+    public async Task<IActionResult> GetActiveAsync(CancellationToken cancellationToken)
+    {
+        return await utilityRepository.GetActiveAsync(cancellationToken)
+            .MapAsync(HttpResponder.Respond);
+    }
+
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
