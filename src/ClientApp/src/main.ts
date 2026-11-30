@@ -17,7 +17,6 @@ import {
   faSearch,
   faSnowflake,
   faTemperatureFull,
-  faThumbtack,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
 import { createPinia } from 'pinia';
@@ -49,7 +48,6 @@ library.add(
   faSearch,
   faSnowflake,
   faTemperatureFull,
-  faThumbtack,
   faUser,
 );
 
