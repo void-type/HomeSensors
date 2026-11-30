@@ -1,12 +1,11 @@
 <script lang="ts" setup>
-import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import type { CameraResponse, IItemSetOfIFailure } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
 import type { ModalParameters } from '@/models/ModalParameters';
 import { Collapse } from 'bootstrap';
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
-import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import { slugify } from '@/models/FormatHelper';
 import useAppStore from '@/stores/appStore';
@@ -22,6 +21,8 @@ const data = reactive({
   originalCameras: new Map<number, string>(),
   hasDirtyCameras: false,
 });
+
+useUnsavedChangesGuard(() => data.hasDirtyCameras);
 
 const searchText = ref('');
 
@@ -72,15 +73,6 @@ function isCameraDirty(camera: CameraResponse): boolean {
 
 function updateDirtyState() {
   data.hasDirtyCameras = data.cameras.some(c => isCameraDirty(c));
-}
-
-function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (data.hasDirtyCameras) {
-    event.preventDefault();
-    event.returnValue = '';
-    return '';
-  }
-  return null;
 }
 
 function onCameraInput() {
@@ -197,34 +189,8 @@ async function saveAllDirty() {
   }
 }
 
-function beforeRouteChange(
-  to: RouteLocationNormalized,
-  from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-) {
-  if (data.hasDirtyCameras) {
-    const parameters: ModalParameters = {
-      title: 'Unsaved changes',
-      description: 'You have unsaved changes. Do you really want to leave?',
-      okAction: () => next(),
-      cancelAction: () => next(false),
-    };
-    appStore.showModal(parameters);
-  } else {
-    next();
-  }
-}
-
-onBeforeRouteUpdate(beforeRouteChange);
-onBeforeRouteLeave(beforeRouteChange);
-
 onMounted(async () => {
   await getCameras();
-  window.addEventListener('beforeunload', handleBeforeUnload);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', handleBeforeUnload);
 });
 </script>
 
