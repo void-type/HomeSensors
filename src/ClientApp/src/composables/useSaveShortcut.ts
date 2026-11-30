@@ -1,5 +1,5 @@
+import { useEventListener } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
-import { onBeforeUnmount, onMounted } from 'vue';
 import useAppStore from '@/stores/appStore';
 
 // Saves on Ctrl+S (Cmd+S on Mac) from anywhere on the page, including while typing in a field.
@@ -8,7 +8,7 @@ export default function useSaveShortcut(save: () => unknown) {
 
   let isSaving = false;
 
-  async function handleKeydown(event: KeyboardEvent) {
+  useEventListener(window, 'keydown', async (event: KeyboardEvent) => {
     const isSaveKey
       = (event.ctrlKey || event.metaKey)
         && !event.shiftKey
@@ -34,13 +34,5 @@ export default function useSaveShortcut(save: () => unknown) {
     } finally {
       isSaving = false;
     }
-  }
-
-  onMounted(() => {
-    window.addEventListener('keydown', handleKeydown);
-  });
-
-  onBeforeUnmount(() => {
-    window.removeEventListener('keydown', handleKeydown);
   });
 }
