@@ -6,13 +6,30 @@ const DEFAULT_TIMEOUT = 5;
 
 let nextId = 0;
 
-interface Message {
+interface MessageAction {
+  label: string;
+  handler: () => void | Promise<void>;
+}
+
+interface MessageOptions {
+  action?: MessageAction;
+  // Seconds before the message clears. undefined = default, 0 = never.
+  autoClear?: number;
+  // A new message replaces any existing message with the same key, even if the text differs.
+  key?: string;
+}
+
+export interface Message {
   timeout?: number;
   text: string;
   fieldName: string | null;
   isError: boolean;
   // undefined = default, 0 = never
   autoClear?: number;
+  // Optional button shown in the message, e.g. Undo.
+  action?: MessageAction;
+  // Groups messages from related actions so rapid repeats replace each other instead of stacking.
+  key?: string;
   id?: number;
 }
 
@@ -20,7 +37,7 @@ interface MessageStoreState {
   messages: Array<Message>;
 }
 
-export const useMessageStore = defineStore('message', {
+export default defineStore('message', {
   state: (): MessageStoreState => ({
     messages: [],
   }),
@@ -61,23 +78,19 @@ export const useMessageStore = defineStore('message', {
     },
 
     clearMessage(message: Message) {
+      clearTimeout(message.timeout);
+
       const index = this.messages.indexOf(message);
       if (index > -1) {
         this.messages.splice(index, 1);
       }
     },
 
-    clearMessageTimeout(message: Message) {
-      if (message.timeout) {
-        clearTimeout(message.timeout);
-
-        message.timeout = undefined;
-      }
-    },
-
     pushMessage(message: Message) {
       const matchingMessage = this.messages.find(
-        x => x.fieldName === message.fieldName && x.text === message.text,
+        x => message.key
+          ? x.key === message.key
+          : x.fieldName === message.fieldName && x.text === message.text,
       );
 
       if (matchingMessage) {
@@ -102,11 +115,14 @@ export const useMessageStore = defineStore('message', {
       }
     },
 
-    setSuccessMessage(message: string) {
+    setSuccessMessage(message: string, options: MessageOptions = {}) {
       this.pushMessage({
         text: message,
         fieldName: null,
         isError: false,
+        action: options.action,
+        autoClear: options.autoClear,
+        key: options.key,
       });
     },
 
@@ -129,5 +145,3 @@ export const useMessageStore = defineStore('message', {
     },
   },
 });
-
-export default useMessageStore;
