@@ -8,6 +8,7 @@ import type { ModalParameters } from '@/models/ModalParameters';
 import { Collapse } from 'bootstrap';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import useSaveShortcut from '@/composables/useSaveShortcut';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import useAppStore from '@/stores/appStore';
@@ -25,6 +26,7 @@ const data = reactive({
 });
 
 useUnsavedChangesGuard(() => data.hasDirtyRecipients);
+useSaveShortcut(saveAllDirty);
 
 const searchText = ref('');
 
