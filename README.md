@@ -13,17 +13,24 @@ HomeSensors.Service - A service for performing scheduled or continuous actions.
 - Gathers temperature data from an external MQTT feed using MQTTnet.
     - Can auto discover new devices if subscribed to a parent topic such as "rtl_433/#" or a make/model like "rtl_433/Acurite-986/#". You just need to add a location once the device is discovered. To disable auto-discovery, subscribe to your particular device's feed.
     - There are scripts to setup an SDR, RTL_433 and Mosquitto on a Raspberry PI in the build folder.
+    - Home Assistant entities can be published to the same feed. See the automation in `build/home-assistant`.
 - Performs temperature limit checks per-location. Will notify via email when limit is exceeded.
+- Alerts by email when a temperature device goes inactive or has a low battery. Individual devices can be excluded from inactive alerts.
+- Watches water leak sensors (such as Zigbee2MQTT devices) on the MQTT feed and emails on a leak, a low battery or an inactive sensor.
+- Records heating and cooling (HVAC) actions from a Home Assistant thermostat entity.
 - Compresses historical data (> 30 days ago) into 5 minute interval averages. This can save significant space as some of these sensors can poll every few seconds.
 
 HomeSensors.Web - A web app for working with the data.
 
 - Shows live current readings on a dashboard via SignalR. If a reading is out of limit, a warning indicator flashes.
-- Time series line graph with selectable date range and locations using Chart.js.
+- Locations can be grouped into categories, given a graph color, and hidden.
+- Time series line graph with selectable date range and locations using Chart.js, with optional humidity and shaded heating and cooling periods.
 - Time series also populates a table showing min, max and average temps of each location queried.
+- Camera snapshots: Home Assistant (or anything that can post a file) uploads interval snapshots for each camera through the API. A snapshot page browses them on a timeline with thumbnails, which are generated in the background. See the automation in `build/home-assistant`.
 - Tracks monthly utility cost and usage (gas, electric, water, or any utility you add under Admin > Utility Setup). Enter bills on a year grid, then compare months across years and years against each other on the Utilities page.
   - To load history from a spreadsheet, see `build/import/importUtilities.ps1`.
-- API data is cached using LazyCache.
+- Admin pages for temperature devices and locations, categories, water leak devices, cameras, email recipients and MQTT discovery.
+- API data is cached using FusionCache.
 - Web API is automatically documented using Swagger.
 
 ClientApp - A browser frontend for HomeSensors.Web.
