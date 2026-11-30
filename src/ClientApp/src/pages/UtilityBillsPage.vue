@@ -10,6 +10,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import useSaveShortcut from '@/composables/useSaveShortcut';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import { toNumberOrNull } from '@/models/FormatHelper';
@@ -77,6 +78,9 @@ const dirtyKeys = computed(() => Object.keys(data.cells).filter(key => serialize
 const hasDirty = computed(() => dirtyKeys.value.length > 0);
 
 useUnsavedChangesGuard(hasDirty);
+useSaveShortcut(() => hasDirty.value
+  ? saveAll()
+  : undefined);
 
 function isMonthDisabled(month: number) {
   // Allow entering up to one month ahead of the current month.
