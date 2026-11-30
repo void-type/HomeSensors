@@ -31,7 +31,6 @@ ClientApp - A browser frontend for HomeSensors.Web.
 - Uses swagger-typescript-api to generate an API client from the swagger endpoint.
 - Settings under the user name for temperature unit, show/hide humidity, and dark theme.
 - Responsive UI made with Bootstrap grid.
-- [See screenshots](docs/screenshots.md).
 
 ## Build tools
 
