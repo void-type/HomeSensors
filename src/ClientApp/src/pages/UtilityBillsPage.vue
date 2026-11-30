@@ -5,17 +5,16 @@ import type {
   UtilityResponse,
 } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
-import type { ModalParameters } from '@/models/ModalParameters';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { computed, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import AppPageHeading from '@/components/AppPageHeading.vue';
+import useLatestRequest from '@/composables/useLatestRequest';
 import useSaveShortcut from '@/composables/useSaveShortcut';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import { toNumberOrNull } from '@/models/FormatHelper';
 import { formatCurrency, formatNumber, monthNames } from '@/models/UtilityFormatHelper';
-import useAppStore from '@/stores/appStore';
 import useMessageStore from '@/stores/messageStore';
 
 interface BillCell {
@@ -24,12 +23,8 @@ interface BillCell {
   notes: string | null;
 }
 
-const props = defineProps<{
-  initialYear?: number;
-}>();
-
-const appStore = useAppStore();
 const messageStore = useMessageStore();
+const route = useRoute();
 const router = useRouter();
 const api = ApiHelper.client;
 
@@ -39,9 +34,14 @@ const currentMonth = today.getMonth() + 1;
 const firstYear = currentYear - 15;
 const yearChoices = Array.from({ length: currentYear - firstYear + 1 }, (_, i) => currentYear - i);
 
-const year = ref(props.initialYear && props.initialYear >= firstYear && props.initialYear <= currentYear
-  ? props.initialYear
-  : currentYear);
+// The year lives in the URL only. Everything else (selector, grid, back button) follows it.
+const year = computed(() => {
+  const queryYear = Number(route.query.year);
+
+  return Number.isInteger(queryYear) && queryYear >= firstYear && queryYear <= currentYear
+    ? queryYear
+    : currentYear;
+});
 const showNotes = ref(false);
 const errors = ref<Array<string>>([]);
 
@@ -52,8 +52,6 @@ const data = reactive({
 });
 
 const months = monthNames.map((name, index) => ({ name, number: index + 1 }));
-
-const activeUtilities = computed(() => data.utilities.filter(x => !x.isHidden));
 
 function cellKey(utilityId: number, month: number) {
   return `${utilityId}-${month}`;
@@ -103,7 +101,7 @@ function hasError(field: string, utilityId: number, month: number) {
 
 // Lets notes be discovered without scrolling to their column.
 function monthNotes(month: number) {
-  return activeUtilities.value
+  return data.utilities
     .map(utility => ({
       name: utility.name,
       notes: (data.cells[cellKey(utility.id!, month)]?.notes || '').trim(),
@@ -113,12 +111,20 @@ function monthNotes(month: number) {
     .join('\n');
 }
 
+const beginYearRequest = useLatestRequest();
+
 async function loadYear() {
+  const isLatest = beginYearRequest();
+
   try {
     const [utilitiesResponse, billsResponse] = await Promise.all([
-      api().utilitiesGetAll(),
+      api().utilitiesGetActive(),
       api().utilityBillsGetYear({ year: year.value }),
     ]);
+
+    if (!isLatest()) {
+      return;
+    }
 
     data.utilities = utilitiesResponse.data;
 
@@ -187,42 +193,23 @@ async function saveAll() {
   }
 }
 
-function confirmDiscard(onConfirm: () => void) {
-  if (!hasDirty.value) {
-    onConfirm();
-    return;
-  }
-
-  const parameters: ModalParameters = {
-    title: 'Unsaved changes',
-    description: 'You have unsaved changes. Do you really want to discard them?',
-    okAction: onConfirm,
-  };
-  appStore.showModal(parameters);
-}
-
 function changeYear(newYear: number) {
   if (newYear === year.value || newYear > currentYear || newYear < firstYear) {
     return;
   }
 
-  confirmDiscard(async () => {
-    year.value = newYear;
-    // Reset first so the leave guard does not prompt again.
-    data.originals = {};
-    data.cells = {};
-    await router.replace({
-      query: newYear === currentYear
-        ? {}
-        : { year: newYear },
-    });
-    await loadYear();
+  // The unsaved changes guard confirms before the route changes.
+  router.push({
+    query: newYear === currentYear
+      ? {}
+      : { year: newYear },
   });
 }
 
 function onYearSelect(event: Event) {
   const select = event.target as HTMLSelectElement;
   const selected = Number(select.value);
+  // Snap back so the select still matches the year if the change is cancelled.
   select.value = String(year.value);
   changeYear(selected);
 }
@@ -239,6 +226,13 @@ function focusNextRow(event: KeyboardEvent, utilityId: number, month: number, fi
     }
   }
 }
+
+// The route also changes when leaving the page, so only reload while this page is still the route.
+watch(year, () => {
+  if (route.name === 'utilityBills') {
+    loadYear();
+  }
+});
 
 onMounted(loadYear);
 </script>
@@ -295,7 +289,7 @@ onMounted(loadYear);
       </button>
     </div>
 
-    <div v-if="activeUtilities.length < 1" class="text-center mt-4">
+    <div v-if="data.utilities.length < 1" class="text-center mt-4">
       No utilities yet.
       <router-link :to="{ name: 'utilitiesMain' }">
         Add a utility
@@ -311,7 +305,7 @@ onMounted(loadYear);
               Month
             </th>
             <th
-              v-for="utility in activeUtilities"
+              v-for="utility in data.utilities"
               :key="utility.id"
               :colspan="showNotes ? 3 : 2"
               class="text-center"
@@ -321,7 +315,7 @@ onMounted(loadYear);
             </th>
           </tr>
           <tr>
-            <template v-for="utility in activeUtilities" :key="utility.id">
+            <template v-for="utility in data.utilities" :key="utility.id">
               <th class="text-center">
                 Cost ($)
               </th>
@@ -346,7 +340,7 @@ onMounted(loadYear);
                 <FontAwesomeIcon icon="fa-circle-info" class="text-primary" />
               </span>
             </th>
-            <template v-for="utility in activeUtilities" :key="utility.id">
+            <template v-for="utility in data.utilities" :key="utility.id">
               <td>
                 <input
                   v-if="data.cells[cellKey(utility.id!, month.number)]"
@@ -410,7 +404,7 @@ onMounted(loadYear);
             <th class="month-col">
               Total
             </th>
-            <template v-for="utility in activeUtilities" :key="utility.id">
+            <template v-for="utility in data.utilities" :key="utility.id">
               <td class="text-end">
                 {{ formatCurrency(total(utility.id!, 'cost')) }}
               </td>

@@ -7,9 +7,10 @@ import type {
   UtilityYearlyTotals,
 } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, ref, shallowReactive, watch } from 'vue';
 import AppPageHeading from '@/components/AppPageHeading.vue';
 import UtilityChart from '@/components/UtilityChart.vue';
+import useLatestRequest from '@/composables/useLatestRequest';
 import ApiHelper from '@/models/ApiHelper';
 import { formatCurrency, formatNumber, monthNames } from '@/models/UtilityFormatHelper';
 import useMessageStore from '@/stores/messageStore';
@@ -35,7 +36,8 @@ const yearPalette = [
 const messageStore = useMessageStore();
 const api = ApiHelper.client;
 
-const data = reactive({
+// Shallow so Chart.js receives plain API data. Reports are only ever replaced, never edited in place.
+const data = shallowReactive({
   utilities: [] as Array<UtilityResponse>,
   monthly: [] as Array<UtilityMonthlyYearSeries>,
   yearly: null as UtilityYearlyReportResponse | null,
@@ -149,16 +151,26 @@ const usageCharts = computed(() => yearlyUtilities.value
   })));
 
 async function loadUtilities() {
-  const response = await api().utilitiesGetAll();
+  const response = await api().utilitiesGetActive();
   data.utilities = response.data;
 }
 
+const beginMonthlyRequest = useLatestRequest();
+const beginYearlyRequest = useLatestRequest();
+
 async function loadMonthly() {
+  const isLatest = beginMonthlyRequest();
+
   const response = await api().utilityBillsGetMonthlyReport({
     utilityId: selectedUtilityId.value === ALL_UTILITIES
       ? undefined
       : selectedUtilityId.value,
   });
+
+  if (!isLatest()) {
+    return;
+  }
+
   data.monthly = response.data.years || [];
 
   if (!isMonthlyInitialized.value) {
@@ -168,13 +180,18 @@ async function loadMonthly() {
 }
 
 async function loadYearly() {
+  const isLatest = beginYearlyRequest();
+
   // The server reports the latest month with data regardless of the filter, so the first (unfiltered) load provides it.
   const throughMonth = sameMonthsOnly.value
     ? data.yearly?.latestMonth ?? undefined
     : undefined;
 
   const response = await api().utilityBillsGetYearlyReport({ throughMonth });
-  data.yearly = response.data;
+
+  if (isLatest()) {
+    data.yearly = response.data;
+  }
 }
 
 async function run(action: () => Promise<void>) {
