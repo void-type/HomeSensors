@@ -1,20 +1,29 @@
 import type { MaybeRefOrGetter } from 'vue';
-import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
+import type { NavigationGuardNext, RouteLocationNormalized, RouteLocationRaw } from 'vue-router';
 import type { ModalParameters } from '@/models/ModalParameters';
 import { onBeforeUnmount, onMounted, toValue } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
 import useAppStore from '@/stores/appStore';
 
+interface UnsavedChangesGuardOptions {
+  // Runs whenever the user is allowed to leave the page.
+  onLeave?: () => void;
+}
+
 // Prompts before leaving a page (route change or browser unload) when it has unsaved changes.
-export default function useUnsavedChangesGuard(isDirty: MaybeRefOrGetter<boolean>) {
+export default function useUnsavedChangesGuard(
+  isDirty: MaybeRefOrGetter<boolean>,
+  options: UnsavedChangesGuardOptions = {},
+) {
   const appStore = useAppStore();
   const router = useRouter();
 
   let skipPrompt = false;
 
-  function leaveTo(to: RouteLocationNormalized) {
+  function changeRoute(to: RouteLocationRaw) {
+    options.onLeave?.();
     skipPrompt = true;
-    router.push(to).finally(() => {
+    router.push(to).then(() => {
       skipPrompt = false;
     });
   }
@@ -24,19 +33,25 @@ export default function useUnsavedChangesGuard(isDirty: MaybeRefOrGetter<boolean
     from: RouteLocationNormalized,
     next: NavigationGuardNext,
   ) {
-    if (skipPrompt || !toValue(isDirty)) {
+    if (skipPrompt) {
       next();
       return;
     }
 
-    const parameters: ModalParameters = {
-      title: 'Unsaved changes',
-      description: 'You have unsaved changes. Do you really want to leave?',
-      okAction: () => leaveTo(to),
-    };
+    if (toValue(isDirty)) {
+      const parameters: ModalParameters = {
+        title: 'Unsaved changes',
+        description: 'You have unsaved changes. Do you really want to leave?',
+        okAction: () => changeRoute(to),
+      };
 
-    next(false);
-    appStore.showModal(parameters);
+      next(false);
+      appStore.showModal(parameters);
+      return;
+    }
+
+    changeRoute(to);
+    next();
   }
 
   onBeforeRouteUpdate(beforeRouteChange);
@@ -57,4 +72,17 @@ export default function useUnsavedChangesGuard(isDirty: MaybeRefOrGetter<boolean
   onBeforeUnmount(() => {
     window.removeEventListener('beforeunload', handleBeforeUnload);
   });
+
+  // For navigation the page starts itself, such as redirecting to the edit page after creating.
+  async function navigateWithoutPrompt(to: RouteLocationRaw) {
+    skipPrompt = true;
+
+    try {
+      await router.push(to);
+    } finally {
+      skipPrompt = false;
+    }
+  }
+
+  return { navigateWithoutPrompt };
 }
