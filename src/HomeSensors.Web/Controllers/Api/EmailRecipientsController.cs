@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/email-recipients")]
-public class EmailRecipientsController(EmailRecipientRepository emailRecipientRepository) : ControllerBase
+public class EmailRecipientsController(EmailRecipientRepository emailRecipientRepository) : ApiControllerBase
 {
     [HttpGet]
     [Route("all")]
@@ -25,7 +25,7 @@ public class EmailRecipientsController(EmailRecipientRepository emailRecipientRe
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromBody] EmailRecipientSaveRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SaveAsync(EmailRecipientSaveRequest request, CancellationToken cancellationToken)
     {
         return await emailRecipientRepository.SaveAsync(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);

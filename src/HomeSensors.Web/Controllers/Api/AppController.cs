@@ -9,7 +9,7 @@ namespace HomeSensors.Web.Controllers.Api;
 /// Application metadata.
 /// </summary>
 [Route(ApiRoutes.BasePath + "/app")]
-public class AppController : ControllerBase
+public class AppController : ApiControllerBase
 {
     /// <summary>
     /// Get information to bootstrap the SPA client like application name and user data.
@@ -17,7 +17,7 @@ public class AppController : ControllerBase
     [HttpGet]
     [Route("info")]
     [ProducesResponseType(typeof(GetWebClientInfo.WebClientInfo), 200)]
-    public async Task<IActionResult> GetInfoAsync([FromServices] GetWebClientInfo.Pipeline getPipeline)
+    public async Task<IActionResult> GetInfoAsync(GetWebClientInfo.Pipeline getPipeline)
     {
         return await getPipeline
             .Handle(new GetWebClientInfo.Request())

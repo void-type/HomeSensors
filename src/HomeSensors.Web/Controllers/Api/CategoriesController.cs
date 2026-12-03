@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/categories")]
-public class CategoriesController(CategoryRepository categoryRepository) : ControllerBase
+public class CategoriesController(CategoryRepository categoryRepository) : ApiControllerBase
 {
     [HttpGet]
     [Route("all")]
@@ -25,7 +25,7 @@ public class CategoriesController(CategoryRepository categoryRepository) : Contr
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromBody] CategorySaveRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SaveAsync(CategorySaveRequest request, CancellationToken cancellationToken)
     {
         return await categoryRepository.SaveAsync(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);

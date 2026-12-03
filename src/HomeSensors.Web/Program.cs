@@ -46,7 +46,7 @@ try
     services.AddHttpContextAccessor();
     services.AddControllers();
     services.AddSpaSecurityServices(env);
-    services.AddProblemDetails();
+    services.AddApiProblemDetails();
     services.AddSwagger(env);
     services.AddSignalR();
 

@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/utilities")]
-public class UtilitiesController(UtilityRepository utilityRepository) : ControllerBase
+public class UtilitiesController(UtilityRepository utilityRepository) : ApiControllerBase
 {
     [HttpGet]
     [Route("all")]
@@ -35,7 +35,7 @@ public class UtilitiesController(UtilityRepository utilityRepository) : Controll
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromBody] UtilitySaveRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SaveAsync(UtilitySaveRequest request, CancellationToken cancellationToken)
     {
         return await utilityRepository.SaveAsync(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);

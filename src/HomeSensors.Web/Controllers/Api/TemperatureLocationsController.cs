@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/temperature-locations")]
-public class TemperatureLocationsController(TemperatureLocationRepository locationRepository) : ControllerBase
+public class TemperatureLocationsController(TemperatureLocationRepository locationRepository) : ApiControllerBase
 {
     [HttpGet]
     [Route("all")]
@@ -35,7 +35,7 @@ public class TemperatureLocationsController(TemperatureLocationRepository locati
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromBody] TemperatureLocationSaveRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SaveAsync(TemperatureLocationSaveRequest request, CancellationToken cancellationToken)
     {
         return await locationRepository.SaveAsync(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);

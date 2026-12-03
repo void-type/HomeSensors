@@ -14,7 +14,7 @@ using VoidCore.Model.Text;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/camera-snapshots")]
-public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRepository, WebApplicationSettings applicationSettings) : ControllerBase
+public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRepository, WebApplicationSettings applicationSettings) : ApiControllerBase
 {
     // Snapshot files are timestamped, never overwritten (uploads conflict), and thumbnails are derived from them,
     // so successful responses can be cached indefinitely.
@@ -47,7 +47,7 @@ public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRe
     [ProducesResponseType(typeof(FileResult), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     [ProducesResponseType(404)]
-    public async Task<IActionResult> GetThumbnailAsync(long cameraId, string fileName, [FromQuery] string size = "medium", CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetThumbnailAsync(long cameraId, string fileName, string size = "medium", CancellationToken cancellationToken = default)
     {
         var thumbnailSize = size switch
         {

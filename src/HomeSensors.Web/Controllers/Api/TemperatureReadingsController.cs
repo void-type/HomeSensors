@@ -9,7 +9,7 @@ using VoidCore.Model.Responses.Collections;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/temperature-readings")]
-public class TemperatureReadingsController(TemperatureReadingRepository readingRepository) : ControllerBase
+public class TemperatureReadingsController(TemperatureReadingRepository readingRepository) : ApiControllerBase
 {
     [HttpGet]
     [Route("current")]
@@ -36,7 +36,7 @@ public class TemperatureReadingsController(TemperatureReadingRepository readingR
     [Route("time-series")]
     [ProducesResponseType(typeof(TemperatureTimeSeriesResponse), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> GetTimeSeriesAsync([FromBody] TemperatureTimeSeriesRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetTimeSeriesAsync(TemperatureTimeSeriesRequest request, CancellationToken cancellationToken)
     {
         var timeSeriesTask = readingRepository.GetTimeSeriesCachedAsync(request, cancellationToken);
         var actionsTask = readingRepository.GetHvacActionsCachedAsync(request, cancellationToken);
