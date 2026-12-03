@@ -44,7 +44,10 @@ try
 
     // Infrastructure
     services.AddHttpContextAccessor();
-    services.AddControllers();
+    services.AddControllers()
+        // An IFormFile parameter makes ApiController require multipart/form-data, so any other request gets an empty 404.
+        // Let those reach the action, which returns its own "File is required." failure.
+        .ConfigureApiBehaviorOptions(options => options.SuppressConsumesConstraintForFormFileParameters = true);
     services.AddSpaSecurityServices(env);
     services.AddApiProblemDetails();
     services.AddSwagger(env);
