@@ -267,6 +267,8 @@ __pycache__/
 # App
 appsettings.*.json
 !appsettings.example.json
+# The E2E settings hold no secrets: workers and notifications are off and every host is invalid.
+!appsettings.E2E.json
 .claude/settings.local.json
 
 # Ignore bacpacs
