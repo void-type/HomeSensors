@@ -14,12 +14,20 @@ try {
   pnpm outdated
 
   Set-Location -Path $projectRoot
-  dotnet tool update --all
-  dotnet outdated -u
+
+  # Tools stay within their current major version like the packages do. dotnet-ef in particular must match the EF Core major.
+  $tools = (Get-Content -Path './.config/dotnet-tools.json' -Raw | ConvertFrom-Json).tools
+
+  foreach ($tool in $tools.PSObject.Properties) {
+    $currentMajor = $tool.Value.version.Split('.')[0]
+    dotnet tool update --local $tool.Name --version "$currentMajor.*"
+  }
+
+  dotnet outdated @outdatedArgs -u
 
   if ($LASTEXITCODE -ne 0) {
     Write-Warning "Some packages could not be updated automatically. Update them by hand in Directory.Packages.props."
-    dotnet outdated
+    dotnet outdated @outdatedArgs
   }
 
 } finally {
