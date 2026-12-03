@@ -7,6 +7,26 @@
  * ---------------------------------------------------------------
  */
 
+export type ValidationProblemDetails = HttpValidationProblemDetails & {
+  errors?: Record<string, string[]>;
+  [key: string]: any;
+};
+
+export type HttpValidationProblemDetails = ProblemDetails & {
+  errors?: Record<string, string[]>;
+  [key: string]: any;
+};
+
+export interface ProblemDetails {
+  type?: string | null;
+  title?: string | null;
+  /** @format int32 */
+  status?: number | null;
+  detail?: string | null;
+  instance?: string | null;
+  [key: string]: any;
+}
+
 /** Information for bootstrapping a web client. */
 export interface WebClientInfo {
   /** The value of the header antiforgery token */
@@ -35,15 +55,6 @@ export interface AppVersion {
   /** @format date-time */
   gitCommitDate?: string;
   assemblyConfiguration?: string;
-}
-
-export interface CameraResponse {
-  /** @format int64 */
-  id?: number;
-  name?: string;
-  snapshotsPath?: string;
-  slug?: string;
-  isHidden?: boolean;
 }
 
 /** A set of items. Can optionally by a page of a full set. */
@@ -82,6 +93,15 @@ export interface IFailure {
   uiHandle?: string | null;
   /** A A code name or identifier for the error for programmatic error discrimination. */
   code?: string | null;
+}
+
+export interface CameraResponse {
+  /** @format int64 */
+  id?: number;
+  name?: string;
+  snapshotsPath?: string;
+  slug?: string;
+  isHidden?: boolean;
 }
 
 /** A UI-friendly message and the Id of the entity that was affected during an event. */

@@ -26,6 +26,7 @@ import type {AppVersion,
   EntityMessageOfLong,
   EntityMessageOfString,
   IItemSetOfIFailure,
+  ProblemDetails,
   TemperatureCheckLimitResponse,
   TemperatureDeviceResponse,
   TemperatureDeviceSaveRequest,
@@ -48,6 +49,7 @@ import type {AppVersion,
   UtilityResponse,
   UtilitySaveRequest,
   UtilityYearlyReportResponse,
+  ValidationProblemDetails,
   WaterLeakDeviceResponse,
   WaterLeakDeviceSaveRequest,
   WaterLeakDevicesDeleteParams,
@@ -66,9 +68,11 @@ export class Api<
    * @summary Get information to bootstrap the SPA client like application name and user data.
    * @request GET:/api/app/info
    * @response `200` `WebClientInfo`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   appGetInfo = (params: RequestParams = {}) =>
-    this.request<WebClientInfo, any>({
+    this.request<WebClientInfo, ValidationProblemDetails | ProblemDetails>({
       path: `/api/app/info`,
       method: "GET",
       format: "json",
@@ -82,9 +86,11 @@ export class Api<
    * @summary Get the version of the application.
    * @request GET:/api/app/version
    * @response `200` `AppVersion`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   appGetVersion = (params: RequestParams = {}) =>
-    this.request<AppVersion, any>({
+    this.request<AppVersion, ValidationProblemDetails | ProblemDetails>({
       path: `/api/app/version`,
       method: "GET",
       format: "json",
@@ -98,9 +104,10 @@ export class Api<
    * @request GET:/api/cameras/all
    * @response `200` `(CameraResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   camerasGetAll = (params: RequestParams = {}) =>
-    this.request<CameraResponse[], IItemSetOfIFailure>({
+    this.request<CameraResponse[], IItemSetOfIFailure | ProblemDetails>({
       path: `/api/cameras/all`,
       method: "GET",
       format: "json",
@@ -114,9 +121,10 @@ export class Api<
    * @request POST:/api/cameras
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   camerasSave = (data: CameraSaveRequest, params: RequestParams = {}) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/cameras`,
       method: "POST",
       body: data,
@@ -132,9 +140,10 @@ export class Api<
    * @request DELETE:/api/cameras/{id}
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   camerasDelete = ({ id }: CamerasDeleteParams, params: RequestParams = {}) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/cameras/${id}`,
       method: "DELETE",
       format: "json",
@@ -148,12 +157,13 @@ export class Api<
    * @request GET:/api/camera-snapshots/{cameraId}/timeline
    * @response `200` `(CameraSnapshot)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   cameraSnapshotsGetTimeline = (
     { cameraId, ...query }: CameraSnapshotsGetTimelineParams,
     params: RequestParams = {},
   ) =>
-    this.request<CameraSnapshot[], IItemSetOfIFailure>({
+    this.request<CameraSnapshot[], IItemSetOfIFailure | ProblemDetails>({
       path: `/api/camera-snapshots/${cameraId}/timeline`,
       method: "GET",
       query: query,
@@ -168,13 +178,14 @@ export class Api<
    * @request GET:/api/camera-snapshots/{cameraId}/thumbnail/{fileName}
    * @response `200` `File`
    * @response `400` `IItemSetOfIFailure`
-   * @response `404` `void`
+   * @response `404` `ProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   cameraSnapshotsGetThumbnail = (
     { cameraId, fileName, ...query }: CameraSnapshotsGetThumbnailParams,
     params: RequestParams = {},
   ) =>
-    this.request<Blob, IItemSetOfIFailure | void>({
+    this.request<Blob, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/camera-snapshots/${cameraId}/thumbnail/${fileName}`,
       method: "GET",
       query: query,
@@ -188,13 +199,14 @@ export class Api<
    * @request GET:/api/camera-snapshots/{cameraId}/original/{fileName}
    * @response `200` `File`
    * @response `400` `IItemSetOfIFailure`
-   * @response `404` `void`
+   * @response `404` `ProblemDetails`
+   * @response `500` `ProblemDetails`
    */
   cameraSnapshotsGetOriginal = (
     { cameraId, fileName }: CameraSnapshotsGetOriginalParams,
     params: RequestParams = {},
   ) =>
-    this.request<Blob, IItemSetOfIFailure | void>({
+    this.request<Blob, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/camera-snapshots/${cameraId}/original/${fileName}`,
       method: "GET",
       ...params,
@@ -209,6 +221,7 @@ export class Api<
    * @response `400` `IItemSetOfIFailure`
    * @response `404` `IItemSetOfIFailure`
    * @response `409` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   cameraSnapshotsUploadOriginal = (
     { cameraId }: CameraSnapshotsUploadOriginalParams,
@@ -219,7 +232,7 @@ export class Api<
     },
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfString, IItemSetOfIFailure>({
+    this.request<EntityMessageOfString, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/camera-snapshots/${cameraId}/upload`,
       method: "POST",
       body: data,
@@ -235,9 +248,10 @@ export class Api<
    * @request GET:/api/categories/all
    * @response `200` `(CategoryResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   categoriesGetAll = (params: RequestParams = {}) =>
-    this.request<CategoryResponse[], IItemSetOfIFailure>({
+    this.request<CategoryResponse[], IItemSetOfIFailure | ProblemDetails>({
       path: `/api/categories/all`,
       method: "GET",
       format: "json",
@@ -251,9 +265,10 @@ export class Api<
    * @request POST:/api/categories
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   categoriesSave = (data: CategorySaveRequest, params: RequestParams = {}) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/categories`,
       method: "POST",
       body: data,
@@ -269,12 +284,13 @@ export class Api<
    * @request DELETE:/api/categories/{id}
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   categoriesDelete = (
     { id }: CategoriesDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/categories/${id}`,
       method: "DELETE",
       format: "json",
@@ -288,14 +304,17 @@ export class Api<
    * @request GET:/api/email-recipients/all
    * @response `200` `(EmailRecipientResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   emailRecipientsGetAll = (params: RequestParams = {}) =>
-    this.request<EmailRecipientResponse[], IItemSetOfIFailure>({
-      path: `/api/email-recipients/all`,
-      method: "GET",
-      format: "json",
-      ...params,
-    });
+    this.request<EmailRecipientResponse[], IItemSetOfIFailure | ProblemDetails>(
+      {
+        path: `/api/email-recipients/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      },
+    );
   /**
    * No description
    *
@@ -304,12 +323,13 @@ export class Api<
    * @request POST:/api/email-recipients
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   emailRecipientsSave = (
     data: EmailRecipientSaveRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/email-recipients`,
       method: "POST",
       body: data,
@@ -325,12 +345,13 @@ export class Api<
    * @request DELETE:/api/email-recipients/{id}
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   emailRecipientsDelete = (
     { id }: EmailRecipientsDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/email-recipients/${id}`,
       method: "DELETE",
       format: "json",
@@ -344,9 +365,13 @@ export class Api<
    * @request GET:/api/temperature-devices/all
    * @response `200` `(TemperatureDeviceResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureDevicesGetAll = (params: RequestParams = {}) =>
-    this.request<TemperatureDeviceResponse[], IItemSetOfIFailure>({
+    this.request<
+      TemperatureDeviceResponse[],
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/temperature-devices/all`,
       method: "GET",
       format: "json",
@@ -360,12 +385,13 @@ export class Api<
    * @request POST:/api/temperature-devices
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureDevicesSave = (
     data: TemperatureDeviceSaveRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/temperature-devices`,
       method: "POST",
       body: data,
@@ -381,12 +407,13 @@ export class Api<
    * @request DELETE:/api/temperature-devices/{id}
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureDevicesDelete = (
     { id }: TemperatureDevicesDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/temperature-devices/${id}`,
       method: "DELETE",
       format: "json",
@@ -400,9 +427,13 @@ export class Api<
    * @request GET:/api/temperature-locations/all
    * @response `200` `(TemperatureLocationResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureLocationsGetAll = (params: RequestParams = {}) =>
-    this.request<TemperatureLocationResponse[], IItemSetOfIFailure>({
+    this.request<
+      TemperatureLocationResponse[],
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/temperature-locations/all`,
       method: "GET",
       format: "json",
@@ -416,12 +447,16 @@ export class Api<
    * @request GET:/api/temperature-locations/check-limits
    * @response `200` `(TemperatureCheckLimitResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureLocationsCheckLimits = (
     query: TemperatureLocationsCheckLimitsParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<TemperatureCheckLimitResponse[], IItemSetOfIFailure>({
+    this.request<
+      TemperatureCheckLimitResponse[],
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/temperature-locations/check-limits`,
       method: "GET",
       query: query,
@@ -436,12 +471,13 @@ export class Api<
    * @request POST:/api/temperature-locations
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureLocationsSave = (
     data: TemperatureLocationSaveRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/temperature-locations`,
       method: "POST",
       body: data,
@@ -457,12 +493,13 @@ export class Api<
    * @request DELETE:/api/temperature-locations/{id}
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureLocationsDelete = (
     { id }: TemperatureLocationsDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/temperature-locations/${id}`,
       method: "DELETE",
       format: "json",
@@ -476,9 +513,13 @@ export class Api<
    * @request GET:/api/temperature-readings/current
    * @response `200` `(TemperatureReadingResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureReadingsGetCurrentReadings = (params: RequestParams = {}) =>
-    this.request<TemperatureReadingResponse[], IItemSetOfIFailure>({
+    this.request<
+      TemperatureReadingResponse[],
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/temperature-readings/current`,
       method: "GET",
       format: "json",
@@ -492,12 +533,16 @@ export class Api<
    * @request GET:/api/temperature-readings/location/{locationId}
    * @response `200` `(TemperatureReadingResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureReadingsGetCurrentReadingForLocation = (
     { locationId }: TemperatureReadingsGetCurrentReadingForLocationParams,
     params: RequestParams = {},
   ) =>
-    this.request<TemperatureReadingResponse[], IItemSetOfIFailure>({
+    this.request<
+      TemperatureReadingResponse[],
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/temperature-readings/location/${locationId}`,
       method: "GET",
       format: "json",
@@ -511,12 +556,16 @@ export class Api<
    * @request POST:/api/temperature-readings/time-series
    * @response `200` `TemperatureTimeSeriesResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   temperatureReadingsGetTimeSeries = (
     data: TemperatureTimeSeriesRequest,
     params: RequestParams = {},
   ) =>
-    this.request<TemperatureTimeSeriesResponse, IItemSetOfIFailure>({
+    this.request<
+      TemperatureTimeSeriesResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/temperature-readings/time-series`,
       method: "POST",
       body: data,
@@ -532,9 +581,10 @@ export class Api<
    * @request GET:/api/utilities/all
    * @response `200` `(UtilityResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   utilitiesGetAll = (params: RequestParams = {}) =>
-    this.request<UtilityResponse[], IItemSetOfIFailure>({
+    this.request<UtilityResponse[], IItemSetOfIFailure | ProblemDetails>({
       path: `/api/utilities/all`,
       method: "GET",
       format: "json",
@@ -548,9 +598,10 @@ export class Api<
    * @request GET:/api/utilities/active
    * @response `200` `(UtilityResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   utilitiesGetActive = (params: RequestParams = {}) =>
-    this.request<UtilityResponse[], IItemSetOfIFailure>({
+    this.request<UtilityResponse[], IItemSetOfIFailure | ProblemDetails>({
       path: `/api/utilities/active`,
       method: "GET",
       format: "json",
@@ -564,9 +615,10 @@ export class Api<
    * @request POST:/api/utilities
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   utilitiesSave = (data: UtilitySaveRequest, params: RequestParams = {}) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/utilities`,
       method: "POST",
       body: data,
@@ -582,12 +634,13 @@ export class Api<
    * @request DELETE:/api/utilities/{id}
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   utilitiesDelete = (
     { id }: UtilitiesDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/utilities/${id}`,
       method: "DELETE",
       format: "json",
@@ -601,12 +654,13 @@ export class Api<
    * @request GET:/api/utility-bills/year/{year}
    * @response `200` `(UtilityBillResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   utilityBillsGetYear = (
     { year }: UtilityBillsGetYearParams,
     params: RequestParams = {},
   ) =>
-    this.request<UtilityBillResponse[], IItemSetOfIFailure>({
+    this.request<UtilityBillResponse[], IItemSetOfIFailure | ProblemDetails>({
       path: `/api/utility-bills/year/${year}`,
       method: "GET",
       format: "json",
@@ -620,12 +674,13 @@ export class Api<
    * @request POST:/api/utility-bills/year
    * @response `200` `EntityMessageOfInteger`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   utilityBillsSaveYear = (
     data: UtilityBillYearSaveRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfInteger, IItemSetOfIFailure>({
+    this.request<EntityMessageOfInteger, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/utility-bills/year`,
       method: "POST",
       body: data,
@@ -641,12 +696,16 @@ export class Api<
    * @request GET:/api/utility-bills/report/monthly
    * @response `200` `UtilityMonthlyReportResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   utilityBillsGetMonthlyReport = (
     query: UtilityBillsGetMonthlyReportParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<UtilityMonthlyReportResponse, IItemSetOfIFailure>({
+    this.request<
+      UtilityMonthlyReportResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/utility-bills/report/monthly`,
       method: "GET",
       query: query,
@@ -661,12 +720,16 @@ export class Api<
    * @request GET:/api/utility-bills/report/yearly
    * @response `200` `UtilityYearlyReportResponse`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   utilityBillsGetYearlyReport = (
     query: UtilityBillsGetYearlyReportParams = {},
     params: RequestParams = {},
   ) =>
-    this.request<UtilityYearlyReportResponse, IItemSetOfIFailure>({
+    this.request<
+      UtilityYearlyReportResponse,
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/utility-bills/report/yearly`,
       method: "GET",
       query: query,
@@ -681,9 +744,13 @@ export class Api<
    * @request GET:/api/water-leak-devices/all
    * @response `200` `(WaterLeakDeviceResponse)[]`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   waterLeakDevicesGetAll = (params: RequestParams = {}) =>
-    this.request<WaterLeakDeviceResponse[], IItemSetOfIFailure>({
+    this.request<
+      WaterLeakDeviceResponse[],
+      IItemSetOfIFailure | ProblemDetails
+    >({
       path: `/api/water-leak-devices/all`,
       method: "GET",
       format: "json",
@@ -697,12 +764,13 @@ export class Api<
    * @request POST:/api/water-leak-devices
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   waterLeakDevicesSave = (
     data: WaterLeakDeviceSaveRequest,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/water-leak-devices`,
       method: "POST",
       body: data,
@@ -718,12 +786,13 @@ export class Api<
    * @request DELETE:/api/water-leak-devices/{id}
    * @response `200` `EntityMessageOfLong`
    * @response `400` `IItemSetOfIFailure`
+   * @response `500` `ProblemDetails`
    */
   waterLeakDevicesDelete = (
     { id }: WaterLeakDevicesDeleteParams,
     params: RequestParams = {},
   ) =>
-    this.request<EntityMessageOfLong, IItemSetOfIFailure>({
+    this.request<EntityMessageOfLong, IItemSetOfIFailure | ProblemDetails>({
       path: `/api/water-leak-devices/${id}`,
       method: "DELETE",
       format: "json",
