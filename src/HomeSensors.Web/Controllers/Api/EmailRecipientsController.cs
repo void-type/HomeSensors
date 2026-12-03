@@ -9,7 +9,7 @@ using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
 
-[Route(ApiRouteAttribute.BasePath + "/email-recipients")]
+[Route(ApiRoutes.BasePath + "/email-recipients")]
 public class EmailRecipientsController(EmailRecipientRepository emailRecipientRepository) : ControllerBase
 {
     [HttpGet]

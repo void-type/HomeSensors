@@ -13,7 +13,7 @@ using VoidCore.Model.Text;
 
 namespace HomeSensors.Web.Controllers.Api;
 
-[Route(ApiRouteAttribute.BasePath + "/camera-snapshots")]
+[Route(ApiRoutes.BasePath + "/camera-snapshots")]
 public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRepository, WebApplicationSettings applicationSettings) : ControllerBase
 {
     // Snapshot files are timestamped, never overwritten (uploads conflict), and thumbnails are derived from them,

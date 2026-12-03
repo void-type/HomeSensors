@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
 
-[Route(ApiRouteAttribute.BasePath + "/water-leak-devices")]
+[Route(ApiRoutes.BasePath + "/water-leak-devices")]
 public class WaterLeakDevicesController(WaterLeakDeviceRepository deviceRepository, IHttpContextAccessor contextAccessor) : ControllerBase
 {
     [HttpGet]

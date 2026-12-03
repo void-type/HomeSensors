@@ -9,7 +9,7 @@ using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
 
-[Route(ApiRouteAttribute.BasePath + "/cameras")]
+[Route(ApiRoutes.BasePath + "/cameras")]
 public class CamerasController(CameraRepository cameraRepository) : ControllerBase
 {
     [HttpGet]
