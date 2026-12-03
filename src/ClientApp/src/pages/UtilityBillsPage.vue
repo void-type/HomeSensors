@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type {
-  IItemSetOfIFailure,
   UtilityBillSaveItem,
   UtilityResponse,
 } from '@/api/data-contracts';
@@ -14,6 +13,7 @@ import useSaveShortcut from '@/composables/useSaveShortcut';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import { toNumberOrNull } from '@/models/FormatHelper';
+import ProblemDetailsHelper from '@/models/ProblemDetailsHelper';
 import { formatCurrency, formatNumber, monthNames } from '@/models/UtilityFormatHelper';
 import useMessageStore from '@/stores/messageStore';
 
@@ -188,7 +188,7 @@ async function saveAll() {
     const response = error as HttpResponse<unknown, unknown>;
     messageStore.setApiFailureMessages(response);
 
-    const failures = (response.error as IItemSetOfIFailure).items || [];
+    const failures = ProblemDetailsHelper.toFieldFailures(response.error);
     errors.value = failures.map(x => x.uiHandle || '');
   }
 }
