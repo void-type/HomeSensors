@@ -106,6 +106,14 @@ async (page) => {
     // 400 problem without field errors
     result = await saveWith(problem(400, { title: 'Bad Request', status: 400 }));
     log('400 problem without errors: shows the title', result.messages.some(m => m.includes('Bad Request')), result.messages.join(' | '));
+    // The upload action answers a request that isn't multipart with its own failure, not an empty 404 from ApiController.
+    // The route ignores antiforgery for external uploaders, so the request needs no token.
+    const upload = await page.evaluate(async () => {
+      const response = await fetch('/api/camera-snapshots/1/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const body = await response.json().catch(() => null);
+      return { status: response.status, messages: (body?.items ?? []).map(x => x.message) };
+    });
+    log('upload without multipart: reaches the action', upload.status === 400 && upload.messages.includes('File is required.'), `${upload.status} ${upload.messages.join(' | ')}`);
   } catch (err) {
     log('script completed', false, String(err).split('\n')[0]);
     await disarmUnloadPrompt();

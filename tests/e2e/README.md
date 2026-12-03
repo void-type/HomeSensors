@@ -6,7 +6,7 @@ Self-checking browser tests for UI flows that unit tests can't cover. They drive
 | Suite      | File                       | Covers |
 |------------|----------------------------|--------|
 | `lists`    | `list-pages.js`            | Every page loads with no error message and no failed API call, including a utility id left unset. Creates no data. |
-| `errors`   | `error-responses.js`       | How the client shows a domain failure, a validation problem (400 problem details), an unhandled exception (500 problem details with a trace ID), and a 500 with no body. Responses are stubbed, nothing is saved. |
+| `errors`   | `error-responses.js`       | How the client shows a domain failure, a validation problem (400 problem details), an unhandled exception (500 problem details with a trace ID), and a 500 with no body. Responses are stubbed, nothing is saved. Also that a camera upload that isn't multipart reaches the action's own validation. |
 | `guard`    | `unsaved-changes-guard.js` | Leave/unload prompt on the admin list pages and the utility bills grid, and that saving a new record leaves the page clean. |
 | `shortcut` | `save-shortcut.js`         | Ctrl+S saves from inside a field on the same pages, and is ignored with a dialog open. |
 
