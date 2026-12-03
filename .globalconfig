@@ -8,6 +8,8 @@ is_global = true
 dotnet_diagnostic.IDE0005.severity = warning
 # IDE0060: Remove unused parameter
 dotnet_diagnostic.IDE0060.severity = warning
+# IDE1006: Naming rule violations. The naming rules are in .editorconfig, and this makes them fail the build instead of only showing in the IDE
+dotnet_diagnostic.IDE1006.severity = warning
 
 # Async
 # ASP.NET Core has no synchronization context, so ConfigureAwait(false) isn't needed in an app.
@@ -17,6 +19,8 @@ dotnet_diagnostic.RCS1090.severity = none
 dotnet_diagnostic.RCS1229.severity = warning
 # CA2016: Forward the 'CancellationToken' parameter to methods
 dotnet_diagnostic.CA2016.severity = warning
+# MA0040: Use an overload with a CancellationToken, such as HttpContext.RequestAborted
+dotnet_diagnostic.MA0040.severity = warning
 
 # Code metrics and dead-code analysis
 dotnet_diagnostic.CA1501.severity = warning
