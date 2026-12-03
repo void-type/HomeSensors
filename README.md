@@ -45,6 +45,10 @@ You can use the [.NET SDK](https://dot.net/download), [Node.js](https://nodejs.o
 
 The client app uses pnpm with supply-chain settings in `src/ClientApp/pnpm-workspace.yaml`: new releases wait 3 days before they install, dependency build scripts are blocked unless allowed, and the build fails on known vulnerabilities and bad registry signatures. Run `./build/updateDependencies.ps1` to update dependencies.
 
+## Tests
+
+`./build/build.ps1` runs the unit tests. Browser regression suites in `tests/e2e` run the published web app against its own seeded LocalDB database with notifications and every worker turned off, so nothing leaves the machine. See [tests/e2e/README.md](tests/e2e/README.md).
+
 ## Database
 
 This project uses Entity Framework Code First.
