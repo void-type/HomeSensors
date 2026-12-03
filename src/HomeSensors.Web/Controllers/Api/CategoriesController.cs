@@ -9,7 +9,7 @@ using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
 
-[Route(ApiRouteAttribute.BasePath + "/categories")]
+[Route(ApiRoutes.BasePath + "/categories")]
 public class CategoriesController(CategoryRepository categoryRepository) : ControllerBase
 {
     [HttpGet]

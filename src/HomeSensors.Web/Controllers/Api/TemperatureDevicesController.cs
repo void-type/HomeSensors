@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
 
-[Route(ApiRouteAttribute.BasePath + "/temperature-devices")]
+[Route(ApiRoutes.BasePath + "/temperature-devices")]
 public class TemperatureDevicesController(TemperatureDeviceRepository deviceRepository, IHttpContextAccessor contextAccessor) : ControllerBase
 {
     [HttpGet]

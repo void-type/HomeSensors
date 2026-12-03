@@ -9,7 +9,7 @@ using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
 
-[Route(ApiRouteAttribute.BasePath + "/temperature-locations")]
+[Route(ApiRoutes.BasePath + "/temperature-locations")]
 public class TemperatureLocationsController(TemperatureLocationRepository locationRepository) : ControllerBase
 {
     [HttpGet]

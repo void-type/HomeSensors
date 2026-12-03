@@ -89,7 +89,7 @@ The web app should come online after the deployment and apply any migrations. Lo
 
 ## Health Check
 
-`GET /health` on the web app returns 200 when healthy and 503 when unhealthy. The JSON body lists each check with its description and any error message, so an external monitor can alert on it and relay the details.
+`GET /health` on the web app returns 200 when healthy and 503 when unhealthy. The JSON body lists each check. The description and any error message of each check are included, so an external monitor can alert on it and relay the details. VoidCore 18 hides them by default; `MapHealthEndpoint(includeDetails: ...)` in `Program.cs` turns them on for everyone until the app has authentication. Then restrict them to signed-in users.
 
 - `database` verifies the database connection.
 - `temperature-readings` verifies that a reading was recorded recently. Because the service has no endpoint of its own, this also detects a stopped service or MQTT worker. Configure it under `HealthChecks` (see appsettings.example.json). The defaults are enabled with a 30 minute limit.

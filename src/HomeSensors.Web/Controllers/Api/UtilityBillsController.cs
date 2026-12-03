@@ -9,7 +9,7 @@ using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
 
-[Route(ApiRouteAttribute.BasePath + "/utility-bills")]
+[Route(ApiRoutes.BasePath + "/utility-bills")]
 public class UtilityBillsController(UtilityBillRepository utilityBillRepository) : ControllerBase
 {
     [HttpGet]

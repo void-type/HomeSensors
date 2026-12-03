@@ -8,7 +8,7 @@ namespace HomeSensors.Web.Controllers.Api;
 /// <summary>
 /// Application metadata.
 /// </summary>
-[Route(ApiRouteAttribute.BasePath + "/app")]
+[Route(ApiRoutes.BasePath + "/app")]
 public class AppController : ControllerBase
 {
     /// <summary>
