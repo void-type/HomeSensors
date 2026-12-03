@@ -105,7 +105,7 @@ Copy-Item (Join-Path $webFolder 'appsettings.E2E.json') $appFolder -Force
 $env:ASPNETCORE_ENVIRONMENT = 'E2E'
 # Environment variables outrank appsettings.E2E.json, so one set in the caller's shell (a connection string, a worker or
 # notification switch, an MQTT or Home Assistant host) would defeat the isolation. Start the app without them.
-$overrides = Get-ChildItem Env: | Where-Object { $_.Name -match '^(ConnectionStrings|Workers|Mqtt|Notifications|HomeAssistant|CameraSnapshots|HealthChecks|Serilog|VueDevServer)__' }
+$overrides = Get-ChildItem Env: | Where-Object { $_.Name -match '^(ConnectionStrings|Workers|Mqtt|Notifications|HomeAssistant|CameraSnapshots|HealthChecks|Serilog|VueDevServer)__|^(Name|BaseUrl)$' }
 foreach ($override in $overrides) {
   Write-Warning "Ignoring the $($override.Name) environment variable for the E2E app."
   Remove-Item "Env:$($override.Name)"
