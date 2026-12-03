@@ -11,7 +11,7 @@ using VoidCore.Model.Responses.Messages;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/temperature-devices")]
-public class TemperatureDevicesController(TemperatureDeviceRepository deviceRepository, IHttpContextAccessor contextAccessor) : ControllerBase
+public class TemperatureDevicesController(TemperatureDeviceRepository deviceRepository, IHttpContextAccessor contextAccessor) : ApiControllerBase
 {
     [HttpGet]
     [Route("all")]
@@ -26,7 +26,7 @@ public class TemperatureDevicesController(TemperatureDeviceRepository deviceRepo
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromBody] TemperatureDeviceSaveRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SaveAsync(TemperatureDeviceSaveRequest request, CancellationToken cancellationToken)
     {
         return await deviceRepository.SaveAsync(request, cancellationToken)
             .TeeAsync(RefreshTopicSubscriptionsAsync)

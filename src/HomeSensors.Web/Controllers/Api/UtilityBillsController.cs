@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/utility-bills")]
-public class UtilityBillsController(UtilityBillRepository utilityBillRepository) : ControllerBase
+public class UtilityBillsController(UtilityBillRepository utilityBillRepository) : ApiControllerBase
 {
     [HttpGet]
     [Route("year/{year}")]
@@ -26,7 +26,7 @@ public class UtilityBillsController(UtilityBillRepository utilityBillRepository)
     [Route("year")]
     [ProducesResponseType(typeof(EntityMessage<int>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveYearAsync([FromBody] UtilityBillYearSaveRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SaveYearAsync(UtilityBillYearSaveRequest request, CancellationToken cancellationToken)
     {
         return await utilityBillRepository.SaveYearAsync(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);

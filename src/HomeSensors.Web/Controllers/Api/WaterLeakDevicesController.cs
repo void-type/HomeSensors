@@ -11,7 +11,7 @@ using VoidCore.Model.Responses.Messages;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/water-leak-devices")]
-public class WaterLeakDevicesController(WaterLeakDeviceRepository deviceRepository, IHttpContextAccessor contextAccessor) : ControllerBase
+public class WaterLeakDevicesController(WaterLeakDeviceRepository deviceRepository, IHttpContextAccessor contextAccessor) : ApiControllerBase
 {
     [HttpGet]
     [Route("all")]
@@ -26,7 +26,7 @@ public class WaterLeakDevicesController(WaterLeakDeviceRepository deviceReposito
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromBody] WaterLeakDeviceSaveRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SaveAsync(WaterLeakDeviceSaveRequest request, CancellationToken cancellationToken)
     {
         return await deviceRepository.SaveAsync(request, cancellationToken)
             .TeeAsync(RefreshTopicSubscriptionsAsync)

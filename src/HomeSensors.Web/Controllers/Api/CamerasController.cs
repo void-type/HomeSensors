@@ -10,7 +10,7 @@ using VoidCore.Model.Responses.Messages;
 namespace HomeSensors.Web.Controllers.Api;
 
 [Route(ApiRoutes.BasePath + "/cameras")]
-public class CamerasController(CameraRepository cameraRepository) : ControllerBase
+public class CamerasController(CameraRepository cameraRepository) : ApiControllerBase
 {
     [HttpGet]
     [Route("all")]
@@ -25,7 +25,7 @@ public class CamerasController(CameraRepository cameraRepository) : ControllerBa
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
     [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    public async Task<IActionResult> SaveAsync([FromBody] CameraSaveRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> SaveAsync(CameraSaveRequest request, CancellationToken cancellationToken)
     {
         return await cameraRepository.SaveAsync(request, cancellationToken)
             .MapAsync(HttpResponder.Respond);
