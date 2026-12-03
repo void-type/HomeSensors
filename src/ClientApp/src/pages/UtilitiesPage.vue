@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IItemSetOfIFailure, UtilityResponse } from '@/api/data-contracts';
+import type { UtilityResponse } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
 import type { ModalParameters } from '@/models/ModalParameters';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
@@ -10,6 +10,7 @@ import AppPageHeading from '@/components/AppPageHeading.vue';
 import useSaveShortcut from '@/composables/useSaveShortcut';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
+import ProblemDetailsHelper from '@/models/ProblemDetailsHelper';
 import useAppStore from '@/stores/appStore';
 import useMessageStore from '@/stores/messageStore';
 
@@ -199,7 +200,7 @@ async function saveUtility(utility: UtilityResponse): Promise<boolean> {
     const response = error as HttpResponse<unknown, unknown>;
     messageStore.setApiFailureMessages(response);
 
-    const failures = (response.error as IItemSetOfIFailure).items || [];
+    const failures = ProblemDetailsHelper.toFieldFailures(response.error);
     failures.forEach(x => data.errors.push(`${x.uiHandle}-${utility.id}`));
     return false;
   }

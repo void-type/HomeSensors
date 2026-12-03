@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type {
   CategoryResponse,
-  IItemSetOfIFailure,
   TemperatureLocationResponse,
 } from '@/api/data-contracts';
 import type { HttpResponse } from '@/api/http-client';
@@ -15,6 +14,7 @@ import useSaveShortcut from '@/composables/useSaveShortcut';
 import useUnsavedChangesGuard from '@/composables/useUnsavedChangesGuard';
 import ApiHelper from '@/models/ApiHelper';
 import { toNumberOrNull } from '@/models/FormatHelper';
+import ProblemDetailsHelper from '@/models/ProblemDetailsHelper';
 import { formatTempWithUnitOrEmpty } from '@/models/TempFormatHelper';
 import useAppStore from '@/stores/appStore';
 import useMessageStore from '@/stores/messageStore';
@@ -238,7 +238,7 @@ async function saveLocation(location: TemperatureLocationResponse): Promise<bool
     const response = error as HttpResponse<unknown, unknown>;
     messageStore.setApiFailureMessages(response);
 
-    const failures = (response.error as IItemSetOfIFailure).items || [];
+    const failures = ProblemDetailsHelper.toFieldFailures(response.error);
     failures.forEach(x => data.errors.push(`${x.uiHandle}-${location.id}`));
     return false;
   }
