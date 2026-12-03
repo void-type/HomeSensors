@@ -17,10 +17,10 @@ public class AppController : ApiControllerBase
     [HttpGet]
     [Route("info")]
     [ProducesResponseType(typeof(GetWebClientInfo.WebClientInfo), 200)]
-    public async Task<IActionResult> GetInfoAsync(GetWebClientInfo.Pipeline getPipeline)
+    public async Task<IActionResult> GetInfoAsync(GetWebClientInfo.Pipeline getPipeline, CancellationToken cancellationToken)
     {
         return await getPipeline
-            .Handle(new GetWebClientInfo.Request())
+            .Handle(new GetWebClientInfo.Request(), cancellationToken)
             .MapAsync(HttpResponder.Respond);
     }
 
