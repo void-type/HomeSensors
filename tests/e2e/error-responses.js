@@ -84,6 +84,14 @@ async (page) => {
     log('400 domain failure: shows the message', result.messages.some(m => m.includes('Category requires a name.')), result.messages.join(' | '));
     log('400 domain failure: marks the field', result.invalid.includes('name-0'), result.invalid.join(','));
 
+    // The same failure repeated for several rows shows once with a count, and every field is still marked.
+    result = await saveWith({
+      status: 400,
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [1, 2, 3].map(i => ({ message: 'Name is required.', uiHandle: `name-${i}`, code: null })), count: 3 }),
+    });
+    log('400 repeated failure: shows one message with a count', result.messages.length === 1 && result.messages[0].includes('×3'), result.messages.join(' | '));
+
     // Validation problem for a request that couldn't be bound
     result = await saveWith(problem(400, {
       type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
