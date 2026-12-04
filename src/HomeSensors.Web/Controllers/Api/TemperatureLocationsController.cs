@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using VoidCore.AspNet.ClientApp;
 using VoidCore.AspNet.Routing;
 using VoidCore.Model.Functional;
-using VoidCore.Model.Responses.Collections;
 using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
@@ -15,7 +14,6 @@ public class TemperatureLocationsController(TemperatureLocationRepository locati
     [HttpGet]
     [Route("all")]
     [ProducesResponseType(typeof(List<TemperatureLocationResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAllAsync(CancellationToken cancellationToken)
     {
         return await locationRepository.GetAllAsync(cancellationToken)
@@ -25,7 +23,6 @@ public class TemperatureLocationsController(TemperatureLocationRepository locati
     [HttpGet]
     [Route("check-limits")]
     [ProducesResponseType(typeof(List<TemperatureCheckLimitResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> CheckLimitsAsync(DateTimeOffset since, bool isAveragingEnabled, CancellationToken cancellationToken)
     {
         return await locationRepository.CheckLimitsAsync(since, isAveragingEnabled, cancellationToken)
@@ -34,7 +31,6 @@ public class TemperatureLocationsController(TemperatureLocationRepository locati
 
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveAsync(TemperatureLocationSaveRequest request, CancellationToken cancellationToken)
     {
         return await locationRepository.SaveAsync(request, cancellationToken)
@@ -44,7 +40,6 @@ public class TemperatureLocationsController(TemperatureLocationRepository locati
     [HttpDelete]
     [Route("{id}")]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(long id, CancellationToken cancellationToken)
     {
         return await locationRepository.DeleteAsync(id, cancellationToken)

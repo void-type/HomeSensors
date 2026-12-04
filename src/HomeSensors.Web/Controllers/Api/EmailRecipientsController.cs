@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using VoidCore.AspNet.ClientApp;
 using VoidCore.AspNet.Routing;
 using VoidCore.Model.Functional;
-using VoidCore.Model.Responses.Collections;
 using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
@@ -15,7 +14,6 @@ public class EmailRecipientsController(EmailRecipientRepository emailRecipientRe
     [HttpGet]
     [Route("all")]
     [ProducesResponseType(typeof(List<EmailRecipientResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAllAsync(CancellationToken cancellationToken)
     {
         return await emailRecipientRepository.GetAllAsync(cancellationToken)
@@ -24,7 +22,6 @@ public class EmailRecipientsController(EmailRecipientRepository emailRecipientRe
 
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveAsync(EmailRecipientSaveRequest request, CancellationToken cancellationToken)
     {
         return await emailRecipientRepository.SaveAsync(request, cancellationToken)
@@ -34,7 +31,6 @@ public class EmailRecipientsController(EmailRecipientRepository emailRecipientRe
     [HttpDelete]
     [Route("{id}")]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(long id, CancellationToken cancellationToken)
     {
         return await emailRecipientRepository.DeleteAsync(id, cancellationToken)

@@ -81,9 +81,8 @@ try
     app.UseCurrentUserLogging();
     app.UseSwaggerAndUi();
     app.MapHub<TemperaturesHub>("/hub/temperatures");
-    // Details are shown to everyone until the app has authentication. Then restrict them to signed-in users:
-    // includeDetails: context => context.User.Identity?.IsAuthenticated == true
-    app.MapHealthEndpoint(includeDetails: _ => true);
+    // Details are shown to everyone until the app has authentication. Then use HealthCheckDetails.AuthenticatedUsers.
+    app.MapHealthEndpoint(includeDetails: HealthCheckDetails.Everyone);
     app.UseSpaEndpoints();
 
     Log.Information("Starting host.");
