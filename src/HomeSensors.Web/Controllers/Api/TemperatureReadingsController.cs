@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using VoidCore.AspNet.ClientApp;
 using VoidCore.AspNet.Routing;
 using VoidCore.Model.Functional;
-using VoidCore.Model.Responses.Collections;
 
 namespace HomeSensors.Web.Controllers.Api;
 
@@ -14,7 +13,6 @@ public class TemperatureReadingsController(TemperatureReadingRepository readingR
     [HttpGet]
     [Route("current")]
     [ProducesResponseType(typeof(List<TemperatureReadingResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetCurrentReadingsAsync(CancellationToken cancellationToken)
     {
         return await readingRepository.GetCurrentCachedAsync(cancellationToken: cancellationToken)
@@ -24,7 +22,6 @@ public class TemperatureReadingsController(TemperatureReadingRepository readingR
     [HttpGet]
     [Route("location/{locationId}")]
     [ProducesResponseType(typeof(List<TemperatureReadingResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetCurrentReadingForLocationAsync(long locationId, CancellationToken cancellationToken)
     {
         return await readingRepository.GetCurrentForLocationCachedAsync(locationId, cancellationToken)
@@ -35,7 +32,6 @@ public class TemperatureReadingsController(TemperatureReadingRepository readingR
     [HttpPost]
     [Route("time-series")]
     [ProducesResponseType(typeof(TemperatureTimeSeriesResponse), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetTimeSeriesAsync(TemperatureTimeSeriesRequest request, CancellationToken cancellationToken)
     {
         var timeSeriesTask = readingRepository.GetTimeSeriesCachedAsync(request, cancellationToken);

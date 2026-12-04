@@ -7,7 +7,6 @@ using VoidCore.AspNet.ClientApp;
 using VoidCore.AspNet.Configuration;
 using VoidCore.AspNet.Routing;
 using VoidCore.Model.Functional;
-using VoidCore.Model.Responses.Collections;
 using VoidCore.Model.Responses.Messages;
 using VoidCore.Model.Text;
 
@@ -25,7 +24,6 @@ public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRe
     [HttpGet]
     [Route("{cameraId}/timeline")]
     [ProducesResponseType(typeof(List<CameraSnapshot>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetTimelineAsync(long cameraId, DateTimeOffset? start, DateTimeOffset? end, CancellationToken cancellationToken)
     {
         var baseUrl = applicationSettings.BaseUrl
@@ -45,7 +43,6 @@ public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRe
     [HttpGet]
     [Route("{cameraId}/thumbnail/{fileName}")]
     [ProducesResponseType(typeof(FileResult), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     [ProducesResponseType(404)]
     public async Task<IActionResult> GetThumbnailAsync(long cameraId, string fileName, string size = "medium", CancellationToken cancellationToken = default)
     {
@@ -74,7 +71,6 @@ public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRe
     [HttpGet]
     [Route("{cameraId}/original/{fileName}")]
     [ProducesResponseType(typeof(FileResult), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     [ProducesResponseType(404)]
     public async Task<IActionResult> GetOriginalAsync(long cameraId, string fileName, CancellationToken cancellationToken)
     {
@@ -106,9 +102,6 @@ public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRe
     [IgnoreAntiforgeryToken]
 #pragma warning restore S4502 // CSRF protections should not be disabled
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 404)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 409)]
     public async Task<IActionResult> UploadOriginalAsync(long cameraId, IFormFile? file, [FromForm] string? timestamp, CancellationToken cancellationToken)
     {
         if (file is null)

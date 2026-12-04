@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using VoidCore.AspNet.ClientApp;
 using VoidCore.AspNet.Routing;
 using VoidCore.Model.Functional;
-using VoidCore.Model.Responses.Collections;
 using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Web.Controllers.Api;
@@ -15,7 +14,6 @@ public class CamerasController(CameraRepository cameraRepository) : ApiControlle
     [HttpGet]
     [Route("all")]
     [ProducesResponseType(typeof(List<CameraResponse>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> GetAllAsync(CancellationToken cancellationToken)
     {
         return await cameraRepository.GetAllAsync(cancellationToken)
@@ -24,7 +22,6 @@ public class CamerasController(CameraRepository cameraRepository) : ApiControlle
 
     [HttpPost]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> SaveAsync(CameraSaveRequest request, CancellationToken cancellationToken)
     {
         return await cameraRepository.SaveAsync(request, cancellationToken)
@@ -34,7 +31,6 @@ public class CamerasController(CameraRepository cameraRepository) : ApiControlle
     [HttpDelete]
     [Route("{id}")]
     [ProducesResponseType(typeof(EntityMessage<long>), 200)]
-    [ProducesResponseType(typeof(IItemSet<IFailure>), 400)]
     public async Task<IActionResult> DeleteAsync(long id, CancellationToken cancellationToken)
     {
         return await cameraRepository.DeleteAsync(id, cancellationToken)
