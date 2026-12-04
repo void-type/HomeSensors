@@ -14,6 +14,8 @@ try {
 
   Set-Location $webProjectFolder
 
+  $env:DOTNET_WATCH_RESTART_ON_RUDE_EDIT = 'true'
+
   # Work around dotnet watch crashing on NBGV's shared PrivateP2PCaching.proj (dotnet/sdk#54552).
   $env:NBGV_CacheMode = 'None'
 
