@@ -228,7 +228,7 @@ async function saveDevice(device: TemperatureDeviceResponse): Promise<boolean> {
     const response = error as HttpResponse<unknown, unknown>;
     messageStore.setApiFailureMessages(response);
 
-    const failures = ProblemDetailsHelper.toFieldFailures(response.error);
+    const failures = ProblemDetailsHelper.failuresFrom(response.error);
     failures.forEach(x => data.errors.push(`${x.uiHandle}-${device.id}`));
     return false;
   }
