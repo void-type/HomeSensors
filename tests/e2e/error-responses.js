@@ -114,6 +114,14 @@ async (page) => {
       return { status: response.status, messages: (body?.items ?? []).map(x => x.message) };
     });
     log('upload without multipart: reaches the action', upload.status === 400 && upload.messages.includes('File is required.'), `${upload.status} ${upload.messages.join(' | ')}`);
+
+    // A request that matches no route has no controller to write its error, so VoidCore writes the ProblemDetails.
+    const unknown = await page.evaluate(async () => {
+      const response = await fetch('/api/e2e-no-such-route');
+      const body = await response.json().catch(() => null);
+      return { status: response.status, type: response.headers.get('content-type') || '', title: body?.title, traceId: body?.traceId };
+    });
+    log('unknown api route: 404 problem details', unknown.status === 404 && unknown.type.includes('application/problem+json') && !!unknown.title && !!unknown.traceId, `${unknown.status} ${unknown.type} ${unknown.title}`);
   } catch (err) {
     log('script completed', false, String(err).split('\n')[0]);
     await disarmUnloadPrompt();
