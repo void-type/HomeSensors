@@ -107,9 +107,14 @@ async (page) => {
     log('400 validation problem: shows the messages', result.messages.some(m => m.includes('The Name field is required.')) && result.messages.some(m => m.includes('could not be converted')), result.messages.join(' | '));
     log('400 validation problem: marks the matching fields', result.invalid.includes('name-0') && result.invalid.includes('order-0'), result.invalid.join(','));
 
-    // 400 problem without field errors
+    // 400 problem without field errors: only the title is shown and no field is marked.
+    const pageErrors = [];
+    const onPageError = err => pageErrors.push(String(err.message || err));
+    page.on('pageerror', onPageError);
     result = await saveWith(problem(400, { title: 'Bad Request', status: 400 }));
+    page.off('pageerror', onPageError);
     log('400 problem without errors: shows the title', result.messages.some(m => m.includes('Bad Request')), result.messages.join(' | '));
+    log('400 problem without errors: marks no field and throws nothing', result.messages.length === 1 && result.invalid.length === 0 && pageErrors.length === 0, `invalid=[${result.invalid.join(',')}] errors=[${pageErrors.join(' | ')}]`);
 
     // The upload action answers a request that isn't multipart with its own failure, not an empty 404 from ApiController.
     // The route ignores antiforgery for external uploaders, so the request needs no token. The failure is a 400 problem

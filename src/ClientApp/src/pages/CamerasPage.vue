@@ -177,7 +177,7 @@ async function saveCamera(camera: CameraResponse): Promise<boolean> {
   } catch (error) {
     const response = error as HttpResponse<unknown, unknown>;
     messageStore.setApiFailureMessages(response);
-    const failures = ProblemDetailsHelper.failuresFrom(response.error);
+    const failures = ProblemDetailsHelper.fieldFailuresFrom(response.error);
     failures.forEach(x => data.errors.push(`${x.uiHandle}-${camera.id}`));
     return false;
   }
