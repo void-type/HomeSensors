@@ -81,7 +81,7 @@ try
     app.UseCurrentUserLogging();
     app.UseSwaggerAndUi();
     app.MapHub<TemperaturesHub>("/hub/temperatures");
-    // Details are shown to everyone until the app has authentication. Then use HealthCheckDetails.AuthenticatedUsers.
+    // TODO: Details are shown to everyone until the app has authentication. Then use HealthCheckDetails.AuthenticatedUsers.
     app.MapHealthEndpoint(includeDetails: HealthCheckDetails.Everyone);
     app.UseSpaEndpoints();
 
