@@ -188,7 +188,7 @@ async function saveAll() {
     const response = error as HttpResponse<unknown, unknown>;
     messageStore.setApiFailureMessages(response);
 
-    const failures = ProblemDetailsHelper.toFieldFailures(response.error);
+    const failures = ProblemDetailsHelper.failuresFrom(response.error);
     errors.value = failures.map(x => x.uiHandle || '');
   }
 }
