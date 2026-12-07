@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/github/license/void-type/HomeSensors.svg)](https://github.com/void-type/HomeSensors/blob/main/LICENSE.txt)
 [![ReleaseVersion](https://img.shields.io/github/release/void-type/HomeSensors.svg)](https://github.com/void-type/HomeSensors/releases)
-[![Build Status](https://github.com/void-type/HomeSensors/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/void-type/HomeSensors/actions/workflows/ci.yml)
+[![Build Status](https://github.com/void-type/HomeSensors/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/void-type/HomeSensors/actions/workflows/build.yml)
 
 A solution to gather data from various sensors and display it. Built using ASP.NET Core and Vue.
 
@@ -75,7 +75,7 @@ Make an IIS website pointing to the web app folder.
 
 ## Deploy updates
 
-CI runs on [GitHub Actions](https://github.com/void-type/HomeSensors/actions/workflows/ci.yml). To tag and create a GitHub release, run the CI workflow manually on main. The release notes list the commit subjects since the previous release tag (`build/releaseNotes.ps1`). Start a commit subject with `[skip notes]` to leave it out. Deployment is done from a local build.
+CI runs on [GitHub Actions](https://github.com/void-type/HomeSensors/actions/workflows/build.yml). To tag and create a GitHub release, run the Release workflow manually on main. The release notes list the commit subjects since the previous release tag (`build/releaseNotes.ps1`). Start a commit subject with `[skip notes]` to leave it out. Deployment is done from a local build.
 
 Run ./build/build.ps1
 
