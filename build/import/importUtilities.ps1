@@ -190,7 +190,9 @@ function Invoke-Api([string] $method, [string] $path, $body = $null) {
     Invoke-RestMethod @params
 }
 
-$existing = @(Invoke-Api GET '/api/utilities/all')
+# Invoke-RestMethod can return a JSON array as one object, so @(Invoke-Api ...) would wrap it. Assign first, then wrap.
+$existingResponse = Invoke-Api GET '/api/utilities/all'
+$existing = @($existingResponse)
 $order = 10 * ($existing.Count + 1)
 $colorIndex = $existing.Count
 
