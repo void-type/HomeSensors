@@ -1,8 +1,10 @@
-﻿using HomeSensors.Model.Cameras.Entities;
+﻿using HomeSensors.Model.ApiKeys.Entities;
+using HomeSensors.Model.Cameras.Entities;
 using HomeSensors.Model.Categories.Entities;
 using HomeSensors.Model.Hvac.Entities;
 using HomeSensors.Model.Infrastructure.Emailing.Entities;
 using HomeSensors.Model.Temperature.Entities;
+using HomeSensors.Model.Users.Entities;
 using HomeSensors.Model.Utilities.Entities;
 using HomeSensors.Model.WaterLeak.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +31,8 @@ public class HomeSensorsContext : DbContext
     public virtual DbSet<HvacAction> HvacActions { get; set; }
     public virtual DbSet<WaterLeakDevice> WaterLeakDevices { get; set; }
     public virtual DbSet<EmailRecipient> EmailRecipients { get; set; }
+    public virtual DbSet<AppUser> AppUsers { get; set; }
+    public virtual DbSet<ApiKey> ApiKeys { get; set; }
     public virtual DbSet<Utility> Utilities { get; set; }
     public virtual DbSet<UtilityBill> UtilityBills { get; set; }
 

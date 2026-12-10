@@ -1,4 +1,5 @@
 ﻿using HomeSensors.Model.Notifications;
+using HomeSensors.Web.Hubs;
 using HomeSensors.Web.Services;
 using HomeSensors.Web.Services.MqttDiscovery;
 using HomeSensors.Web.Services.PushTemperatureCurrentReadings;
@@ -15,6 +16,11 @@ public static class WebServicesStartupExtensions
     {
         services.Replace(ServiceDescriptor.Singleton<ITemperatureHubNotifier, TemperatureHubNotifier>());
         services.AddSingleton<MqttDiscoveryService>();
+
+        // Hub connections are only authenticated when they connect, so they are tracked and checked again.
+        services.AddSingleton<HubConnectionRegistry>();
+        services.AddSingleton<HubConnectionValidator>();
+        services.AddHostedService<HubConnectionSweeper>();
 
         services.AddDomainEvents(
             ServiceLifetime.Scoped,

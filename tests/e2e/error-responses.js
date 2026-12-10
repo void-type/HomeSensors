@@ -117,10 +117,15 @@ async (page) => {
     log('400 problem without errors: marks no field and throws nothing', result.messages.length === 1 && result.invalid.length === 0 && pageErrors.length === 0, `invalid=[${result.invalid.join(',')}] errors=[${pageErrors.join(' | ')}]`);
 
     // The upload action answers a request that isn't multipart with its own failure, not an empty 404 from ApiController.
-    // The route ignores antiforgery for external uploaders, so the request needs no token. The failure is a 400 problem
-    // details with the failure's UI handle as the key.
+    // External uploaders authenticate with an API key and skip antiforgery. This request is from the browser, so it sends the token.
+    // The failure is a 400 problem details with the failure's UI handle as the key.
     const upload = await page.evaluate(async () => {
-      const response = await fetch('/api/camera-snapshots/1/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const info = await (await fetch('/api/app/info')).json();
+      const response = await fetch('/api/camera-snapshots/1/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', [info.antiforgeryTokenHeaderName]: info.antiforgeryToken },
+        body: '{}',
+      });
       const body = await response.json().catch(() => null);
       return { status: response.status, type: response.headers.get('content-type') || '', errors: body?.errors ?? null };
     });

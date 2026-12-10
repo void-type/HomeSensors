@@ -1,4 +1,6 @@
 # Put these two commands in your configuration.yaml file to enable the RESTful and Shell commands used in this automation.
+# Create an API key in HomeSensors (user menu > API keys) and send it in the X-Api-Key header. Keep it in secrets.yaml, for example
+# with `X-Api-Key: !secret homesensors_api_key`. A shell command can use !secret for the whole command string.
 # # RESTful Command
 # rest_command:
 #   # Get all cameras from HomeSensors
@@ -7,12 +9,14 @@
 #     method: GET
 #     headers:
 #       Accept: application/json
+#       X-Api-Key: !secret homesensors_api_key
 
 # # Shell Command
 # shell_command:
 #   # Upload snapshot to HomeSensors
 #   homesensors_upload_snapshot: >
 #     curl -X POST
+#     -H "X-Api-Key: your-api-key-here"
 #     "https://homesensors.void-type.net/api/camera-snapshots/{{ camera_id }}/upload"
 #     -F "file=@{{ snapshot_file }};type=image/jpeg"
 #     -F "timestamp={{ timestamp }}"

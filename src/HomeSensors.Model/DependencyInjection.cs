@@ -1,4 +1,5 @@
-﻿using HomeSensors.Model.Cameras;
+﻿using HomeSensors.Model.ApiKeys.Repositories;
+using HomeSensors.Model.Cameras;
 using HomeSensors.Model.Categories.Repositories;
 using HomeSensors.Model.Data;
 using HomeSensors.Model.Hvac;
@@ -7,6 +8,7 @@ using HomeSensors.Model.Infrastructure.Emailing.Repositories;
 using HomeSensors.Model.Infrastructure.HomeAssistant;
 using HomeSensors.Model.Infrastructure.Mqtt;
 using HomeSensors.Model.Temperature;
+using HomeSensors.Model.Users.Repositories;
 using HomeSensors.Model.Utilities;
 using HomeSensors.Model.WaterLeak;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +38,8 @@ public static class DependencyInjection
 
         services.AddScoped<CategoryRepository>();
         services.AddScoped<EmailRecipientRepository>();
+        services.AddScoped<UserRepository>();
+        services.AddScoped<ApiKeyRepository>();
 
         services.AddFusionCache()
             .WithDefaultEntryOptions(new FusionCacheEntryOptions

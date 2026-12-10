@@ -7,7 +7,11 @@
  * ---------------------------------------------------------------
  */
 
-import type {AppVersion,
+import type {ApiKeyCreateRequest,
+  ApiKeyCreateResponse,
+  ApiKeyResponse,
+  ApiKeysDeleteParams,
+  AppVersion,
   CameraResponse,
   CameraSaveRequest,
   CamerasDeleteParams,
@@ -38,6 +42,9 @@ import type {AppVersion,
   TemperatureReadingsGetCurrentReadingForLocationParams,
   TemperatureTimeSeriesRequest,
   TemperatureTimeSeriesResponse,
+  UserResponse,
+  UserSaveRequest,
+  UsersDeleteParams,
   UtilitiesDeleteParams,
   UtilityBillResponse,
   UtilityBillsGetMonthlyReportParams,
@@ -59,6 +66,67 @@ import type { RequestParams } from "./http-client";
 export class Api<
   SecurityDataType = unknown,
 > extends HttpClient<SecurityDataType> {
+  /**
+   * No description
+   *
+   * @tags ApiKeys
+   * @name ApiKeysGetAll
+   * @request GET:/api/api-keys
+   * @response `200` `(ApiKeyResponse)[]`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  apiKeysGetAll = (params: RequestParams = {}) =>
+    this.request<ApiKeyResponse[], ValidationProblemDetails | ProblemDetails>({
+      path: `/api/api-keys`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags ApiKeys
+   * @name ApiKeysCreate
+   * @summary Create an API key. The response has the only copy of the key.
+   * @request POST:/api/api-keys
+   * @response `200` `ApiKeyCreateResponse`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  apiKeysCreate = (data: ApiKeyCreateRequest, params: RequestParams = {}) =>
+    this.request<
+      ApiKeyCreateResponse,
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/api-keys`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags ApiKeys
+   * @name ApiKeysDelete
+   * @summary Delete an API key. Callers using it stop working immediately.
+   * @request DELETE:/api/api-keys/{id}
+   * @response `200` `EntityMessageOfLong`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  apiKeysDelete = ({ id }: ApiKeysDeleteParams, params: RequestParams = {}) =>
+    this.request<
+      EntityMessageOfLong,
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/api-keys/${id}`,
+      method: "DELETE",
+      format: "json",
+      ...params,
+    });
   /**
    * No description
    *
@@ -603,6 +671,65 @@ export class Api<
       method: "POST",
       body: data,
       type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name UsersGetAll
+   * @request GET:/api/users
+   * @response `200` `(UserResponse)[]`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  usersGetAll = (params: RequestParams = {}) =>
+    this.request<UserResponse[], ValidationProblemDetails | ProblemDetails>({
+      path: `/api/users`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name UsersSave
+   * @request POST:/api/users
+   * @response `200` `EntityMessageOfLong`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  usersSave = (data: UserSaveRequest, params: RequestParams = {}) =>
+    this.request<
+      EntityMessageOfLong,
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/users`,
+      method: "POST",
+      body: data,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * No description
+   *
+   * @tags Users
+   * @name UsersDelete
+   * @request DELETE:/api/users/{id}
+   * @response `200` `EntityMessageOfLong`
+   * @response `400` `ValidationProblemDetails`
+   * @response `500` `ProblemDetails`
+   */
+  usersDelete = ({ id }: UsersDeleteParams, params: RequestParams = {}) =>
+    this.request<
+      EntityMessageOfLong,
+      ValidationProblemDetails | ProblemDetails
+    >({
+      path: `/api/users/${id}`,
+      method: "DELETE",
       format: "json",
       ...params,
     });
