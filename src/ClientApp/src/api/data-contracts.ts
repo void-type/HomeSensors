@@ -27,6 +27,44 @@ export interface ProblemDetails {
   [key: string]: any;
 }
 
+export interface ApiKeyResponse {
+  /** @format int64 */
+  id?: number;
+  name?: string;
+  keyPrefix?: string;
+  /** @format date-time */
+  createdOn?: string;
+  /** @format date-time */
+  lastUsedOn?: string | null;
+}
+
+/** The only time the full key is available. Only its hash is stored. */
+export interface ApiKeyCreateResponse {
+  /** @format int64 */
+  id?: number;
+  message?: string;
+  key?: string;
+}
+
+export interface ApiKeyCreateRequest {
+  name?: string;
+}
+
+/** A UI-friendly message and the Id of the entity that was affected during an event. */
+export type EntityMessageOfLong = UserMessage & {
+  /**
+   * The Id of the entity affected during an event.
+   * @format int64
+   */
+  id?: number;
+};
+
+/** A UI-friendly message. */
+export interface UserMessage {
+  /** The UI-friendly message. */
+  message?: string;
+}
+
 /** Information for bootstrapping a web client. */
 export interface WebClientInfo {
   /** The value of the header antiforgery token */
@@ -64,21 +102,6 @@ export interface CameraResponse {
   snapshotsPath?: string;
   slug?: string;
   isHidden?: boolean;
-}
-
-/** A UI-friendly message and the Id of the entity that was affected during an event. */
-export type EntityMessageOfLong = UserMessage & {
-  /**
-   * The Id of the entity affected during an event.
-   * @format int64
-   */
-  id?: number;
-};
-
-/** A UI-friendly message. */
-export interface UserMessage {
-  /** The UI-friendly message. */
-  message?: string;
 }
 
 export interface CameraSaveRequest {
@@ -259,6 +282,21 @@ export interface TemperatureTimeSeriesRequest {
   trimHvacActionsToRequestedTimeRange: boolean;
 }
 
+export interface UserResponse {
+  /** @format int64 */
+  id?: number;
+  email?: string;
+  displayName?: string | null;
+  /** @format date-time */
+  lastSignInOn?: string | null;
+}
+
+export interface UserSaveRequest {
+  /** @format int64 */
+  id?: number;
+  email?: string;
+}
+
 export interface UtilityResponse {
   /** @format int64 */
   id?: number;
@@ -396,6 +434,11 @@ export interface WaterLeakDeviceSaveRequest {
   inactiveLimitMinutes?: number;
 }
 
+export interface ApiKeysDeleteParams {
+  /** @format int64 */
+  id: number;
+}
+
 export interface CamerasDeleteParams {
   /** @format int64 */
   id: number;
@@ -458,6 +501,11 @@ export interface TemperatureLocationsDeleteParams {
 export interface TemperatureReadingsGetCurrentReadingForLocationParams {
   /** @format int64 */
   locationId: number;
+}
+
+export interface UsersDeleteParams {
+  /** @format int64 */
+  id: number;
 }
 
 export interface UtilitiesDeleteParams {

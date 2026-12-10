@@ -30,6 +30,7 @@ HomeSensors.Web - A web app for working with the data.
 - Tracks monthly utility cost and usage (gas, electric, water, or any utility you add under Admin > Utility Setup). Enter bills on a year grid, then compare months across years and years against each other on the Utilities page.
   - To load history from a spreadsheet, see `build/import/importUtilities.ps1`.
 - Admin pages for temperature devices and locations, categories, water leak devices, cameras, email recipients and MQTT discovery.
+- Sign in with any OpenID Connect provider, such as Google. Manage who can sign in and API keys for Home Assistant and scripts from the user menu.
 - API data is cached using FusionCache.
 - Web API is automatically documented using Swagger.
 
@@ -91,9 +92,32 @@ Run the web and service deploy scripts from the code repo to get the code and se
 
 The web app should come online after the deployment and apply any migrations. Load the site once if it's idle, then hit enter on your "Get-Service" prompt to start the service.
 
+## Authentication
+
+Sign-in uses OpenID Connect with a cookie session, so any provider with a discovery document works (Google, Pocket ID, Authentik, Keycloak, and others). The provider proves who someone is and the app's own user list decides who has access. Manage the list from the user menu. The first user comes from `Authentication:BootstrapEmails`, which adds missing emails at startup.
+
+Set these in user secrets or the production environment, not in source control:
+
+```jsonc
+"Authentication": {
+  "Authority": "https://accounts.google.com",
+  "ClientId": "...",
+  "ClientSecret": "...",
+  "BootstrapEmails": ["you@example.com"]
+}
+```
+
+Register `https://<host>/signin-oidc` as the redirect URI at the provider. Optional settings are in `AuthenticationSettings`, including the scopes, the email and name claims, `RequireVerifiedEmail`, `Prompt`, `SessionLifetime`, and `DataProtectionKeysPath`. Set `DataProtectionKeysPath` where the default key location doesn't last, such as a container, or everyone is signed out on each deploy.
+
+The web app won't start unless a provider is configured or `Authentication:Disabled` is `true`. Disabled mode treats every request as `Authentication:DisabledUserEmail` with every role, for local development and the E2E tests. Swagger is protected like everything else, so set `Authentication:Disabled` when running `pnpm generate-api-client`.
+
+Home Assistant and scripts use an API key instead of signing in. Create one from the user menu and send it in the `X-Api-Key` header, as in `build/home-assistant`. Only a hash is stored, so the key is shown once. Requests with a key skip the antiforgery token and can't use the endpoints that manage users and keys (`[InteractiveOnly]`). The SignalR hub uses the sign-in cookie.
+
+When the app runs behind a proxy that ends TLS (such as in Docker), configure forwarded headers so the redirect URI is built with `https`.
+
 ## Health Check
 
-`GET /health` on the web app returns 200 when healthy and 503 when unhealthy. The JSON body lists each check. The description and any error message of each check are included, so an external monitor can alert on it and relay the details. VoidCore 18 hides them by default; `MapHealthEndpoint(includeDetails: HealthCheckDetails.Everyone)` in `Program.cs` turns them on for everyone until the app has authentication. Then switch it to `HealthCheckDetails.AuthenticatedUsers`.
+`GET /health` on the web app returns 200 when healthy and 503 when unhealthy. The JSON body lists each check. Anyone can request it so external monitors work without signing in, but the description and any error message of each check are only included for signed-in users, including a request with an API key. VoidCore 18 hides them by default; `MapHealthEndpoint(includeDetails: HealthCheckDetails.AuthenticatedUsers)` in `Program.cs` turns them on for signed-in users.
 
 - `database` verifies the database connection.
 - `temperature-readings` verifies that a reading was recorded recently. Because the service has no endpoint of its own, this also detects a stopped service or MQTT worker. Configure it under `HealthChecks` (see appsettings.example.json). The defaults are enabled with a 30 minute limit.

@@ -3,10 +3,19 @@ import type { HTMLInputEvent } from '@/models/HTMLInputEvent';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { storeToRefs } from 'pinia';
 import logoSvg from '@/img/logo.svg';
+import ApiHelper from '@/models/ApiHelper';
 import useAppStore from '@/stores/appStore';
+import useMessageStore from '@/stores/messageStore';
 
 const appStore = useAppStore();
+const messageStore = useMessageStore();
 const { applicationName, user, useDarkMode, useFahrenheit, showHumidity } = storeToRefs(appStore);
+
+async function signOut() {
+  if (!await ApiHelper.signOut()) {
+    messageStore.setErrorMessage('Signing out failed. Reload the page and try again.');
+  }
+}
 </script>
 
 <template>
@@ -114,6 +123,22 @@ const { applicationName, user, useDarkMode, useFahrenheit, showHumidity } = stor
                     "
                   >
                 </div>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <router-link :to="{ name: 'usersMain' }" class="dropdown-item">
+                  Users
+                </router-link>
+              </li>
+              <li>
+                <router-link :to="{ name: 'apiKeysMain' }" class="dropdown-item">
+                  API keys
+                </router-link>
+              </li>
+              <li>
+                <button type="button" class="dropdown-item" @click="signOut">
+                  <FontAwesomeIcon class="me-2" icon="fa-right-from-bracket" />Sign out
+                </button>
               </li>
             </ul>
           </li>

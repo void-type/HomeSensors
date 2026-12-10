@@ -110,6 +110,18 @@ const router = createRouter({
       meta: { title: 'Email Recipients' },
     },
     {
+      path: '/users',
+      name: 'usersMain',
+      component: () => import('@/pages/UsersPage.vue'),
+      meta: { title: 'Users' },
+    },
+    {
+      path: '/api-keys',
+      name: 'apiKeysMain',
+      component: () => import('@/pages/ApiKeysPage.vue'),
+      meta: { title: 'API Keys' },
+    },
+    {
       path: '/camera-snapshots',
       name: 'cameraSnapshots',
       component: () => import('@/pages/CameraSnapshotsPage.vue'),

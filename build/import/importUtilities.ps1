@@ -15,7 +15,11 @@ After importing, the yearly totals from the API are compared with the totals com
 
 .EXAMPLE
 ./build/import/importUtilities.ps1 -XlsxPath "./Utilities.xlsx" -DryRun
-./build/import/importUtilities.ps1 -XlsxPath "./Utilities.xlsx" -BaseUrl https://localhost:5003
+./build/import/importUtilities.ps1 -XlsxPath "./Utilities.xlsx" -BaseUrl https://localhost:5003 -ApiKey vk_...
+
+.PARAMETER ApiKey
+An API key created under API keys in the user menu. Required when the app has authentication turned on. Not needed when
+Authentication:Disabled is true.
 #>
 [CmdletBinding()]
 param(
@@ -23,6 +27,8 @@ param(
     [string] $XlsxPath,
 
     [string] $BaseUrl = 'https://localhost:5003',
+
+    [string] $ApiKey,
 
     [switch] $DryRun
 )
@@ -178,11 +184,21 @@ if ($DryRun) {
 }
 
 $session = $null
-$info = Invoke-RestMethod "$BaseUrl/api/app/info" -SessionVariable session -SkipCertificateCheck
-$headers = @{ ($info.antiforgeryTokenHeaderName ?? 'X-Csrf-Token') = $info.antiforgeryToken }
+
+if ($ApiKey) {
+    # A request with an API key needs no antiforgery token or cookie session.
+    $headers = @{ 'X-Api-Key' = $ApiKey }
+}
+else {
+    $info = Invoke-RestMethod "$BaseUrl/api/app/info" -SessionVariable session -SkipCertificateCheck
+    $headers = @{ ($info.antiforgeryTokenHeaderName ?? 'X-Csrf-Token') = $info.antiforgeryToken }
+}
 
 function Invoke-Api([string] $method, [string] $path, $body = $null) {
-    $params = @{ Method = $method; Uri = "$BaseUrl$path"; WebSession = $session; Headers = $headers; SkipCertificateCheck = $true }
+    $params = @{ Method = $method; Uri = "$BaseUrl$path"; Headers = $headers; SkipCertificateCheck = $true }
+    if ($session) {
+        $params.WebSession = $session
+    }
     if ($null -ne $body) {
         $params.Body = ($body | ConvertTo-Json -Depth 6)
         $params.ContentType = 'application/json'

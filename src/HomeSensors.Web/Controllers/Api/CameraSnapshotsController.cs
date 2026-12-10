@@ -16,8 +16,9 @@ namespace HomeSensors.Web.Controllers.Api;
 public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRepository, WebApplicationSettings applicationSettings) : ApiControllerBase
 {
     // Snapshot files are timestamped, never overwritten (uploads conflict), and thumbnails are derived from them,
-    // so successful responses can be cached indefinitely.
-    private const string ImmutableCacheControl = "public, max-age=31536000, immutable";
+    // so successful responses can be cached indefinitely. They are private because the images are only for signed-in users,
+    // and a shared cache would serve a stored copy without checking.
+    private const string ImmutableCacheControl = "private, max-age=31536000, immutable";
 
     private readonly FileExtensionContentTypeProvider _contentTypeProvider = new();
 
@@ -96,11 +97,6 @@ public class CameraSnapshotsController(CameraSnapshotRepository cameraSnapshotRe
 
     [HttpPost]
     [Route("{cameraId}/upload")]
-    // Suppress anti-csrf so external services can upload snapshots.
-    // TODO: when you implement authentication, remove this and require a token or other auth mechanism for uploads.
-#pragma warning disable S4502 // CSRF protections should not be disabled
-    [IgnoreAntiforgeryToken]
-#pragma warning restore S4502 // CSRF protections should not be disabled
     [ProducesResponseType(typeof(EntityMessage<string>), 200)]
     public async Task<IActionResult> UploadOriginalAsync(long cameraId, IFormFile? file, [FromForm] string? timestamp, CancellationToken cancellationToken)
     {

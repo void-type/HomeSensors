@@ -1,5 +1,6 @@
 ﻿using HomeSensors.Model.Temperature.Models;
 using HomeSensors.Model.Temperature.Repositories;
+using HomeSensors.Web.Auth;
 using HomeSensors.Web.Services.MqttDiscovery;
 using Microsoft.AspNetCore.SignalR;
 
@@ -27,6 +28,7 @@ public class TemperaturesHub(TemperatureReadingRepository readingRepository, Mqt
         return discoveryService.GetClientStatus();
     }
 
+    [InteractiveOnly]
     public async Task SetupDiscovery(MqttDiscoverySetupRequest request)
     {
         var result = await discoveryService.SetupClientAsync(request);
@@ -37,6 +39,7 @@ public class TemperaturesHub(TemperatureReadingRepository readingRepository, Mqt
         }
     }
 
+    [InteractiveOnly]
     public async Task TeardownDiscovery()
     {
         await discoveryService.TeardownClientAsync();
