@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.ApiKeys.Models;
+﻿namespace HomeSensors.Model.ApiKeys.Models;
 
 public class ApiKeyResponse(long id, string name, string keyPrefix, DateTimeOffset createdOn, DateTimeOffset? lastUsedOn)
 {

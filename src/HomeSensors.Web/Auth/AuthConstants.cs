@@ -1,4 +1,4 @@
-namespace HomeSensors.Web.Auth;
+﻿namespace HomeSensors.Web.Auth;
 
 public static class AuthConstants
 {

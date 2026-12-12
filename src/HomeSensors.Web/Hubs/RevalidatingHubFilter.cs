@@ -1,4 +1,4 @@
-using HomeSensors.Model.Auth;
+﻿using HomeSensors.Model.Auth;
 using HomeSensors.Web.Auth;
 using Microsoft.AspNetCore.SignalR;
 

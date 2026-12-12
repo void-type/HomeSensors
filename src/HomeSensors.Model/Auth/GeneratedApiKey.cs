@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.Auth;
+﻿namespace HomeSensors.Model.Auth;
 
 /// <summary>
 /// A newly generated API key. The key is shown to the person once. Only the hash and prefix are stored.

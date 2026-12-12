@@ -1,4 +1,4 @@
-using HomeSensors.Model.Auth;
+﻿using HomeSensors.Model.Auth;
 using System.Security.Claims;
 
 namespace HomeSensors.Web.Auth;

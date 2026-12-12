@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.Users.Models;
+﻿namespace HomeSensors.Model.Users.Models;
 
 public class UserResponse(long id, string email, string? displayName, DateTimeOffset? lastSignInOn)
 {

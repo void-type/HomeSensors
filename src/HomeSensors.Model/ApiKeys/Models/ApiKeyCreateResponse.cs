@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.ApiKeys.Models;
+﻿namespace HomeSensors.Model.ApiKeys.Models;
 
 /// <summary>
 /// The only time the full key is available. Only its hash is stored.

@@ -1,4 +1,4 @@
-using HomeSensors.Model.Data;
+﻿using HomeSensors.Model.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
