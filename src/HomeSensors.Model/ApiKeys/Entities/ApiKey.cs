@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.ApiKeys.Entities;
+﻿namespace HomeSensors.Model.ApiKeys.Entities;
 
 /// <summary>
 /// A key that lets a script or integration call the API without a signed-in person. Only the hash of the key is stored.

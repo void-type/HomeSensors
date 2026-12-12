@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.Auth;
+﻿namespace HomeSensors.Model.Auth;
 
 public static class AuthEmail
 {

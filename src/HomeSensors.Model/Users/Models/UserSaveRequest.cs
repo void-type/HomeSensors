@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.Users.Models;
+﻿namespace HomeSensors.Model.Users.Models;
 
 public class UserSaveRequest
 {

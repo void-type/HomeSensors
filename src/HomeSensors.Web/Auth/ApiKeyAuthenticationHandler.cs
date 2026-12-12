@@ -1,4 +1,4 @@
-using HomeSensors.Model.Auth;
+﻿using HomeSensors.Model.Auth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 using System.Text.Encodings.Web;

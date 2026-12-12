@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.Auth;
+﻿namespace HomeSensors.Model.Auth;
 
 /// <summary>
 /// The identity of a caller that authenticated with an API key.

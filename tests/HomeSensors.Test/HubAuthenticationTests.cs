@@ -1,4 +1,4 @@
-using HomeSensors.Model.Auth;
+﻿using HomeSensors.Model.Auth;
 using HomeSensors.Web.Auth;
 using HomeSensors.Web.Hubs;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;

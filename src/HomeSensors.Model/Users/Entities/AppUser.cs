@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.Users.Entities;
+﻿namespace HomeSensors.Model.Users.Entities;
 
 /// <summary>
 /// A person who is allowed to sign in. Access is granted by email and the identity provider's issuer and subject are bound on first sign-in.

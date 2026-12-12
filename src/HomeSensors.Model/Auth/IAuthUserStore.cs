@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.Auth;
+﻿namespace HomeSensors.Model.Auth;
 
 /// <summary>
 /// The application's list of people who may sign in. The identity provider proves who someone is and this decides whether they have access.

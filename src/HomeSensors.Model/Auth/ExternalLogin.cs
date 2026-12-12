@@ -1,4 +1,4 @@
-namespace HomeSensors.Model.Auth;
+﻿namespace HomeSensors.Model.Auth;
 
 /// <summary>
 /// The identity an OpenID Connect provider asserted for a sign-in.

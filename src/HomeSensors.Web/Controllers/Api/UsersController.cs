@@ -1,4 +1,4 @@
-using HomeSensors.Model.Users.Models;
+﻿using HomeSensors.Model.Users.Models;
 using HomeSensors.Model.Users.Repositories;
 using HomeSensors.Web.Auth;
 using Microsoft.AspNetCore.Mvc;

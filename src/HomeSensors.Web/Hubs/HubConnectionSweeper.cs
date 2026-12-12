@@ -1,4 +1,4 @@
-using HomeSensors.Web.Auth;
+﻿using HomeSensors.Web.Auth;
 
 namespace HomeSensors.Web.Hubs;
 

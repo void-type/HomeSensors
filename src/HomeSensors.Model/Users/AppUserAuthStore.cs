@@ -1,4 +1,4 @@
-using HomeSensors.Model.Auth;
+﻿using HomeSensors.Model.Auth;
 using HomeSensors.Model.Data;
 using HomeSensors.Model.Users.Entities;
 using Microsoft.EntityFrameworkCore;
