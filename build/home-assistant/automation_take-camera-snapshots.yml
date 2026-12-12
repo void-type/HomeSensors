@@ -1,6 +1,7 @@
 # Put these two commands in your configuration.yaml file to enable the RESTful and Shell commands used in this automation.
 # Create an API key in HomeSensors (user menu > API keys) and send it in the X-Api-Key header. Keep it in secrets.yaml, for example
-# with `X-Api-Key: !secret homesensors_api_key`. A shell command can use !secret for the whole command string.
+# with `X-Api-Key: !secret homesensors_api_key`. !secret can only replace a whole value, so the shell command's entire curl command
+# goes in secrets.yaml (see below). Its {{ }} templates still render.
 # # RESTful Command
 # rest_command:
 #   # Get all cameras from HomeSensors
@@ -14,15 +15,19 @@
 # # Shell Command
 # shell_command:
 #   # Upload snapshot to HomeSensors
-#   homesensors_upload_snapshot: >
-#     curl -X POST
-#     -H "X-Api-Key: your-api-key-here"
-#     "https://homesensors.void-type.net/api/camera-snapshots/{{ camera_id }}/upload"
-#     -F "file=@{{ snapshot_file }};type=image/jpeg"
-#     -F "timestamp={{ timestamp }}"
+#   homesensors_upload_snapshot: !secret homesensors_upload_snapshot_command
 #   # Check file time for snapshot success check
 #   homesensors_get_snapshot_mtime: >-
 #     stat -c %Y "{{ file }}" 2>/dev/null || echo 0
+
+# # secrets.yaml
+# homesensors_api_key: your-api-key-here
+# homesensors_upload_snapshot_command: >-
+#   curl -X POST
+#   -H "X-Api-Key: your-api-key-here"
+#   "https://homesensors.void-type.net/api/camera-snapshots/{{ camera_id }}/upload"
+#   -F "file=@{{ snapshot_file }};type=image/jpeg"
+#   -F "timestamp={{ timestamp }}"
 
 alias: Take interval camera snapshots
 description: ""
