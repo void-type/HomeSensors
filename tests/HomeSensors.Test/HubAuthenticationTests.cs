@@ -96,6 +96,9 @@ public sealed class HubAuthenticationTests : IAsyncLifetime
             return Task.CompletedTask;
         };
         await connection.StartAsync();
+
+        // StartAsync returns once the handshake completes, which can be before the server registers the connection. A call only runs after.
+        Assert.Equal("pong", await connection.InvokeAsync<string>("Ping"));
         var sweeper = _host.Services.GetRequiredService<HubConnectionSweeper>();
 
         await sweeper.SweepAsync(CancellationToken.None);
