@@ -159,7 +159,7 @@ onMounted(getKeys);
         </button>
       </div>
     </div>
-    <div class="mt-4">
+    <div class="mt-3">
       <button class="btn btn-secondary" @click="newKey()">
         New
       </button>

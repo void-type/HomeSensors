@@ -240,13 +240,11 @@ onMounted(loadYear);
 <template>
   <div class="container-xxl">
     <AppPageHeading />
-    <div class="mt-4">
-      <div class="mt-2 d-flex flex-wrap align-items-center gap-2 mb-3">
-        <button class="btn btn-primary" :disabled="!hasDirty" @click="saveAll()">
-          Save All
-        </button>
-      </div>
-      <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <div class="mt-3">
+      <button class="btn btn-primary" :disabled="!hasDirty" @click="saveAll()">
+        Save All
+      </button>
+      <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
         <button
           class="btn btn-sm btn-outline-primary"
           aria-label="Previous year"
@@ -275,7 +273,7 @@ onMounted(loadYear);
         </button>
         <button
           v-if="year !== currentYear"
-          class="btn btn-outline-primary"
+          class="btn btn-sm btn-outline-primary"
           @click="changeYear(currentYear)"
         >
           This year

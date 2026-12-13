@@ -6,7 +6,7 @@ import TemperatureCurrentReadings from '@/components/TemperatureCurrentReadings.
 <template>
   <div class="container-xxl">
     <AppPageHeading />
-    <TemperatureCurrentReadings class="mt-4" />
+    <TemperatureCurrentReadings class="mt-3" />
   </div>
 </template>
 

@@ -161,7 +161,21 @@ onMounted(async () => {
 <template>
   <div class="container-xxl">
     <AppPageHeading />
-    <p class="mt-4">
+    <div class="btn-toolbar gap-2 mt-3">
+      <button class="btn btn-primary" @click.prevent.stop="onStart">
+        Start
+      </button>
+      <button class="btn btn-secondary" @click.prevent.stop="onEnd">
+        End
+      </button>
+      <button class="btn btn-secondary" @click.prevent.stop="onClear">
+        Clear
+      </button>
+      <button class="btn btn-secondary" @click.prevent.stop="onRefresh">
+        Refresh status
+      </button>
+    </div>
+    <p class="mt-3">
       See MQTT messages from the specified topics.
     </p>
     <ul>
@@ -171,20 +185,6 @@ onMounted(async () => {
         slash.
       </li>
     </ul>
-    <div class="btn-toolbar mt-4">
-      <button class="btn btn-primary me-2 mb-2" @click.prevent.stop="onStart">
-        Start
-      </button>
-      <button class="btn btn-secondary me-2 mb-2" @click.prevent.stop="onEnd">
-        End
-      </button>
-      <button class="btn btn-secondary me-2 mb-2" @click.prevent.stop="onClear">
-        Clear
-      </button>
-      <button class="btn btn-secondary me-2 mb-2" @click.prevent.stop="onRefresh">
-        Refresh status
-      </button>
-    </div>
     <div class="mt-3">
       <label for="status" class="form-label">Status</label>
       <input

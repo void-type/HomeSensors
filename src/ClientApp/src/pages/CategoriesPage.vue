@@ -220,7 +220,7 @@ onMounted(async () => {
 <template>
   <div class="container-xxl">
     <AppPageHeading />
-    <div class="mt-4">
+    <div class="mt-3">
       <button
         class="btn btn-primary"
         :disabled="!data.hasDirtyCategories"

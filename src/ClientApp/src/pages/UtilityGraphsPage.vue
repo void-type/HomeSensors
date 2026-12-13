@@ -230,7 +230,7 @@ onMounted(() => run(async () => {
   <div class="container-xxl">
     <AppPageHeading />
 
-    <section class="mt-4">
+    <section class="mt-3">
       <h2 class="h4">
         Month by month
       </h2>
