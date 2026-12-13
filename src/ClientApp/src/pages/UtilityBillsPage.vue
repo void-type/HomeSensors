@@ -154,7 +154,7 @@ async function loadYear() {
     data.cells = cells;
     data.originals = originals;
     errors.value = [];
-    showNotes.value = Object.values(cells).some(cell => !!cell.notes);
+    // showNotes.value = Object.values(cells).some(cell => !!cell.notes);
   } catch (error) {
     messageStore.setApiFailureMessages(error as HttpResponse<unknown, unknown>);
   }
@@ -240,53 +240,57 @@ onMounted(loadYear);
 <template>
   <div class="container-xxl">
     <AppPageHeading />
-    <div class="mt-4 d-flex flex-wrap align-items-center gap-2">
-      <button
-        class="btn btn-outline-secondary"
-        aria-label="Previous year"
-        :disabled="year <= firstYear"
-        @click="changeYear(year - 1)"
-      >
-        &laquo;
-      </button>
-      <select
-        class="form-select w-auto"
-        aria-label="Year"
-        :value="year"
-        @change="onYearSelect"
-      >
-        <option v-for="y in yearChoices" :key="y" :value="y">
-          {{ y }}
-        </option>
-      </select>
-      <button
-        class="btn btn-outline-secondary"
-        aria-label="Next year"
-        :disabled="year >= currentYear"
-        @click="changeYear(year + 1)"
-      >
-        &raquo;
-      </button>
-      <button
-        v-if="year !== currentYear"
-        class="btn btn-outline-secondary"
-        @click="changeYear(currentYear)"
-      >
-        This year
-      </button>
-      <div class="form-check form-switch ms-2">
-        <input
-          id="showNotes"
-          v-model="showNotes"
-          class="form-check-input"
-          type="checkbox"
-          role="switch"
-        >
-        <label class="form-check-label" for="showNotes">Notes</label>
+    <div class="mt-4">
+      <div class="mt-2 d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button class="btn btn-primary" :disabled="!hasDirty" @click="saveAll()">
+          Save All
+        </button>
       </div>
-      <button class="btn btn-primary ms-auto" :disabled="!hasDirty" @click="saveAll()">
-        Save All
-      </button>
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <button
+          class="btn btn-sm btn-outline-primary"
+          aria-label="Previous year"
+          :disabled="year <= firstYear"
+          @click="changeYear(year - 1)"
+        >
+          &laquo;
+        </button>
+        <select
+          class="form-select form-select-sm w-auto"
+          aria-label="Year"
+          :value="year"
+          @change="onYearSelect"
+        >
+          <option v-for="y in yearChoices" :key="y" :value="y">
+            {{ y }}
+          </option>
+        </select>
+        <button
+          class="btn btn-sm btn-outline-primary"
+          aria-label="Next year"
+          :disabled="year >= currentYear"
+          @click="changeYear(year + 1)"
+        >
+          &raquo;
+        </button>
+        <button
+          v-if="year !== currentYear"
+          class="btn btn-outline-primary"
+          @click="changeYear(currentYear)"
+        >
+          This year
+        </button>
+        <div class="form-check form-switch ms-2">
+          <input
+            id="showNotes"
+            v-model="showNotes"
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+          >
+          <label class="form-check-label" for="showNotes">Notes</label>
+        </div>
+      </div>
     </div>
 
     <div v-if="data.utilities.length < 1" class="text-center mt-4">
