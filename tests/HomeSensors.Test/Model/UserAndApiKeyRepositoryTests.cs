@@ -18,7 +18,7 @@ public class UserAndApiKeyRepositoryTests
         using var db = new TestDatabase();
         await using var context = db.CreateContext();
 
-        var result = await new UserRepository(context)
+        var result = await new UserRepository(context, new BootstrapUsers([]))
             .SaveAsync(new UserSaveRequest { Email = "  New.Person@Example.com " }, CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -34,7 +34,7 @@ public class UserAndApiKeyRepositoryTests
         using var db = new TestDatabase();
         await using var context = db.CreateContext();
 
-        var result = await new UserRepository(context)
+        var result = await new UserRepository(context, new BootstrapUsers([]))
             .SaveAsync(new UserSaveRequest { Email = email }, CancellationToken.None);
 
         Assert.True(result.IsFailed);
@@ -49,7 +49,7 @@ public class UserAndApiKeyRepositoryTests
         context.AppUsers.Add(new AppUser { Email = "a@example.com" });
         await context.SaveChangesAsync();
 
-        var result = await new UserRepository(context)
+        var result = await new UserRepository(context, new BootstrapUsers([]))
             .SaveAsync(new UserSaveRequest { Email = "A@example.com" }, CancellationToken.None);
 
         Assert.True(result.IsFailed);
@@ -63,7 +63,7 @@ public class UserAndApiKeyRepositoryTests
         var user = context.AppUsers.Add(new AppUser { Email = "a@example.com", ExternalIssuer = "iss", ExternalSubject = "sub", DisplayName = "A" }).Entity;
         await context.SaveChangesAsync();
 
-        var result = await new UserRepository(context)
+        var result = await new UserRepository(context, new BootstrapUsers([]))
             .SaveAsync(new UserSaveRequest { Id = user.Id, Email = "b@example.com" }, CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -83,11 +83,33 @@ public class UserAndApiKeyRepositoryTests
         var first = context.AppUsers.Add(new AppUser { Email = "a@example.com" }).Entity;
         var second = context.AppUsers.Add(new AppUser { Email = "b@example.com" }).Entity;
         await context.SaveChangesAsync();
-        var repository = new UserRepository(context);
+        var repository = new UserRepository(context, new BootstrapUsers([]));
 
         Assert.True((await repository.DeleteAsync(first.Id, CancellationToken.None)).IsSuccess);
         Assert.True((await repository.DeleteAsync(second.Id, CancellationToken.None)).IsFailed);
         Assert.Equal("b@example.com", (await context.AppUsers.SingleAsync()).Email);
+    }
+
+    [Fact]
+    public async Task Bootstrap_users_cannot_be_deleted_or_have_their_email_changed()
+    {
+        using var db = new TestDatabase();
+        await using var context = db.CreateContext();
+        var admin = context.AppUsers.Add(new AppUser { Email = "admin@example.com" }).Entity;
+        var other = context.AppUsers.Add(new AppUser { Email = "a@example.com" }).Entity;
+        await context.SaveChangesAsync();
+        var repository = new UserRepository(context, new BootstrapUsers([" Admin@Example.com "]));
+
+        var deleted = await repository.DeleteAsync(admin.Id, CancellationToken.None);
+        var changed = await repository.SaveAsync(new UserSaveRequest { Id = admin.Id, Email = "b@example.com" }, CancellationToken.None);
+        var unchanged = await repository.SaveAsync(new UserSaveRequest { Id = admin.Id, Email = "ADMIN@example.com" }, CancellationToken.None);
+        var otherDeleted = await repository.DeleteAsync(other.Id, CancellationToken.None);
+
+        Assert.True(deleted.IsFailed);
+        Assert.True(changed.IsFailed);
+        Assert.True(unchanged.IsSuccess);
+        Assert.True(otherDeleted.IsSuccess);
+        Assert.Equal("admin@example.com", (await context.AppUsers.AsNoTracking().SingleAsync()).Email);
     }
 
     [Fact]
