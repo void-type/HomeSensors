@@ -9,7 +9,7 @@ using VoidCore.Model.Responses.Messages;
 
 namespace HomeSensors.Model.Users.Repositories;
 
-public class UserRepository(HomeSensorsContext data) : RepositoryBase
+public class UserRepository(HomeSensorsContext data, BootstrapUsers bootstrapUsers) : RepositoryBase
 {
     public async Task<List<UserResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
@@ -68,9 +68,12 @@ public class UserRepository(HomeSensorsContext data) : RepositoryBase
             // A different email is a different person, so the provider identity they were bound to no longer applies.
             if (!string.Equals(user.Email, email, StringComparison.Ordinal))
             {
-                user.ExternalIssuer = null;
-                user.ExternalSubject = null;
-                user.DisplayName = null;
+                if (bootstrapUsers.Contains(user.Email))
+                {
+                    return Result.Fail<EntityMessage<long>>(new Failure($"{user.Email} can't be changed because it's in the Authentication:BootstrapEmails setting. Remove it there and restart the app first.", "email"));
+                }
+
+                ClearProviderIdentity(user);
             }
         }
 
@@ -92,6 +95,11 @@ public class UserRepository(HomeSensorsContext data) : RepositoryBase
             return Result.Fail<EntityMessage<long>>(new Failure("User not found."));
         }
 
+        if (bootstrapUsers.Contains(user.Email))
+        {
+            return Result.Fail<EntityMessage<long>>(new Failure($"{user.Email} can't be deleted because it's in the Authentication:BootstrapEmails setting. Remove it there and restart the app first."));
+        }
+
         if (!await data.AppUsers.AnyAsync(u => u.Id != id, cancellationToken))
         {
             return Result.Fail<EntityMessage<long>>(new Failure("The last user can't be deleted because nobody could sign in."));
@@ -102,6 +110,13 @@ public class UserRepository(HomeSensorsContext data) : RepositoryBase
         await data.SaveChangesAsync(cancellationToken);
 
         return Result.Ok(EntityMessage.Create("User deleted.", user.Id));
+    }
+
+    private static void ClearProviderIdentity(AppUser user)
+    {
+        user.ExternalIssuer = null;
+        user.ExternalSubject = null;
+        user.DisplayName = null;
     }
 
     private static bool IsEmailAddress(string value)
