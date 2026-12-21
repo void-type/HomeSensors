@@ -5,8 +5,8 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 namespace HomeSensors.Web.Health;
 
 /// <summary>
-/// Reports unhealthy when no temperature reading has been recorded recently. This catches a stopped MQTT worker or
-/// service, which have no endpoint of their own to check.
+/// Reports unhealthy when no temperature reading has been recorded recently. This catches a stopped MQTT worker, which has no
+/// endpoint of its own to check.
 /// </summary>
 public class TemperatureReadingsHealthCheck(
     IDbContextFactory<HomeSensorsContext> contextFactory,

@@ -120,9 +120,6 @@ try {
 
   if (-not $SkipPublish) {
     # Package build
-    dotnet publish "$serviceProjectFolder" --configuration "$Configuration" --no-build --output $serviceReleaseFolder
-    Stop-OnError
-
     dotnet publish "$webProjectFolder" --configuration "$Configuration" --no-build --output $webReleaseFolder
     Stop-OnError
   }

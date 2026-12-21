@@ -8,7 +8,9 @@ A solution to gather data from various sensors and display it. Built using ASP.N
 
 ## Features
 
-HomeSensors.Service - A service for performing scheduled or continuous actions.
+HomeSensors.Web - A web app that gathers the data and works with it.
+
+Background workers:
 
 - Gathers temperature data from an external MQTT feed using MQTTnet.
     - Can auto discover new devices if subscribed to a parent topic such as "rtl_433/#" or a make/model like "rtl_433/Acurite-986/#". You just need to add a location once the device is discovered. To disable auto-discovery, subscribe to your particular device's feed.
@@ -20,7 +22,7 @@ HomeSensors.Service - A service for performing scheduled or continuous actions.
 - Records heating and cooling (HVAC) actions from a Home Assistant thermostat entity.
 - Compresses historical data (> 30 days ago) into 5 minute interval averages. This can save significant space as some of these sensors can poll every few seconds.
 
-HomeSensors.Web - A web app for working with the data.
+Web UI and API:
 
 - Shows live current readings on a dashboard via SignalR. If a reading is out of limit, a warning indicator flashes.
 - Locations can be grouped into categories, given a graph color, and hidden.
@@ -54,7 +56,7 @@ The client app uses pnpm with supply-chain settings in `src/ClientApp/pnpm-works
 
 This project uses Entity Framework Code First.
 
-Pending migrations are applied automatically when the web app starts, including after deployment. The service doesn't migrate, so start the web app before the service.
+Pending migrations are applied automatically when the web app starts, including after deployment.
 
 Use the `dbApplyMigration.ps1` script to create or update the database without starting the web app.
 
@@ -62,35 +64,37 @@ Use the `dbCreateMigration.ps1` script to create a migration after you make chan
 
 ## Deploy initial
 
-Run the rtl_433.sh script by hand, section-by-section to setup RTL_433 as a service and an MQTT server. This can be on a remote device. I'm using a Raspberry Pi with Nooelec NESDR Mini 2+.
+Run `build/mqtt-server/setup.sh` by hand, section-by-section, to set up an MQTT server, RTL_433 and Zigbee2MQTT. This can be on a remote device. I'm using a Raspberry Pi with Nooelec NESDR Mini 2+.
 
-Run ./build/build.ps1.
+Run `./build/build.ps1`.
 
-Run the web and service deploy scripts from the code repo to get the code and settings on an app server with .NET, SQL Server and IIS. For the deployment scripts to work, you'll need the file shares for the deployed files and settings. I use Windows File Shares. You can adjust these paths in the buildSettings.ps1 script.
+Run the web deploy script from the code repo to get the code and settings on an app server with .NET, SQL Server and IIS. For the deployment script to work, you'll need the file shares for the deployed files and settings. I use Windows File Shares. You can adjust these paths in the `buildSettings.ps1` script.
 
-Start the web app to create the database (see the database section above).
+On the app server, run `build/setupWebServer.ps1` to enable IIS, then `build/setupWebSite.ps1` to make the website. The workers run inside the web app, so IIS has to keep it running: the script sets the app pool to always running with no idle timeout, and preloads the site.
 
-Run the registerService script on the server to get the service going to read the MQTT feed.
-
-Make an IIS website pointing to the web app folder.
+The first start creates the database (see the database section above).
 
 ## Deploy updates
 
 CI runs on [GitHub Actions](https://github.com/void-type/HomeSensors/actions/workflows/build.yml). To tag and create a GitHub release, run the Release workflow manually on main. The release notes list the commit subjects since the previous release tag (`build/releaseNotes.ps1`). Start a commit subject with `[skip notes]` to leave it out. Deployment is done from a local build.
 
-Run ./build/build.ps1
+Run `./build/build.ps1`, then `./build/deployWebToProduction.ps1`.
 
 Migrations are applied when the web app starts after deployment. Be sure to try these in a test environment in case there's data loss!
 
-Run the following  on the service server as an administrator. This will stop the service and pause so you can deploy, then it will restart the service.
+### Upgrading from version 20 or older
 
-```PowerShell
-Get-Service HomeSensors | Stop-Service; pause; Get-Service HomeSensors | Start-Service
-```
+Version 21 removes HomeSensors.Service. The web app runs all of the workers.
 
-Run the web and service deploy scripts from the code repo to get the code and settings on the app server.
+1. On the server, stop and delete the service. Running both records data twice and sends duplicate emails.
 
-The web app should come online after the deployment and apply any migrations. Load the site once if it's idle, then hit enter on your "Get-Service" prompt to start the service.
+   ```powershell
+   Stop-Service HomeSensors; Remove-Service HomeSensors
+   ```
+
+2. In the web app's production settings, make sure `Mqtt`, `HomeAssistant`, `Notifications` and `Workers` hold what the service's settings had. The thermostat worker's section is `Workers:HvacActions`.
+3. Make sure IIS keeps the web app running. For a site made before version 21, enable the `IIS-ApplicationInit` Windows feature, set the app pool's start mode to `AlwaysRunning` and its idle timeout to 0, and turn on preload for the site.
+4. Delete the service's deployed folder and settings.
 
 ## Maintenance
 
@@ -128,8 +132,8 @@ The web app can run behind a proxy that ends TLS, such as Caddy. It reads `X-For
 `GET /health` on the web app returns 200 when healthy or degraded and 503 when unhealthy. A monitor has to read `status` in the JSON body to catch a degraded check. The body lists each check. Anyone can request it so external monitors work without signing in, but the description and any error message of each check are only included for signed-in users, including a request with an API key. VoidCore 18 hides them by default; `MapHealthEndpoint(includeDetails: HealthCheckDetails.AuthenticatedUsers)` in `Program.cs` turns them on for signed-in users.
 
 - `database` verifies the database connection.
-- `temperature-readings` verifies that a reading was recorded recently. Because the service has no endpoint of its own, this also detects a stopped service or MQTT worker. The default limit is 30 minutes (`MaxReadingAgeMinutes`).
-- `temperature-summaries` reports degraded when a reading is still unsummarized `SummaryGraceDays` (default 1) after `Workers:SummarizeTemperatureReadings:SummarizeCutoffDays`. Use at least 1 grace day. If the service runs the workers, give the web app the same cutoff.
+- `temperature-readings` verifies that a reading was recorded recently. This also detects a stopped MQTT worker. The default limit is 30 minutes (`MaxReadingAgeMinutes`).
+- `temperature-summaries` reports degraded when a reading is still unsummarized `SummaryGraceDays` (default 1) after `Workers:SummarizeTemperatureReadings:SummarizeCutoffDays`. Use at least 1 grace day.
 - `camera-snapshots` reports degraded when a camera that isn't hidden has no snapshot newer than `MaxSnapshotAgeMinutes` (default 240). The folder scan is reused for `SnapshotScanCacheSeconds` (default 60). The upload rejects an image identical to the camera's previous snapshot, so a camera that keeps sending the same picture counts as stale. Snapshot file names hold the uploader's local time, so run the web app in the same time zone, for example by setting `TZ` in a container.
 
 The last three checks are on by default. Turn them off and set their limits under `HealthChecks` (see appsettings.example.json).

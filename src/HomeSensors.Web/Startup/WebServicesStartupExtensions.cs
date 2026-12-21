@@ -4,7 +4,6 @@ using HomeSensors.Web.Services;
 using HomeSensors.Web.Services.MqttDiscovery;
 using HomeSensors.Web.Services.PushTemperatureCurrentReadings;
 using Microsoft.AspNetCore.Mvc.Razor;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using VoidCore.AspNet.ClientApp;
 using VoidCore.Model.Configuration;
 
@@ -14,7 +13,7 @@ public static class WebServicesStartupExtensions
 {
     public static IServiceCollection AddHomeSensorsWebServices(this IServiceCollection services, IConfiguration config)
     {
-        services.Replace(ServiceDescriptor.Singleton<ITemperatureHubNotifier, TemperatureHubNotifier>());
+        services.AddSingleton<ITemperatureHubNotifier, TemperatureHubNotifier>();
         services.AddSingleton<MqttDiscoveryService>();
 
         // Hub connections are only authenticated when they connect, so they are tracked and checked again.

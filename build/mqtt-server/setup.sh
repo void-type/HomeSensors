@@ -30,8 +30,6 @@ echo -e '\npassword_file /etc/mosquitto/password_file\nlistener 1883\n' | sudo t
 
 # Setup other users.
 sudo mosquitto_passwd /etc/mosquitto/password_file zigbee2mqtt
-sudo mosquitto_passwd /etc/mosquitto/password_file homesensors_service
-sudo mosquitto_passwd /etc/mosquitto/password_file homesensors_service_dev
 sudo mosquitto_passwd /etc/mosquitto/password_file homesensors_web
 sudo mosquitto_passwd /etc/mosquitto/password_file homesensors_web_dev
 
@@ -56,8 +54,8 @@ sudo systemctl start rtl_433
 sudo systemctl enable rtl_433
 sudo systemctl status rtl_433
 
-# Test. Listen for the models you own, # is wild card. Our service sets topics up like rtl_433/model/id
-# mosquitto_sub -h localhost -t "rtl_433/Acurite-986/#" -t "rtl_433/Acurite-609TXC/149" -u homesensors_service -P ***PASSWORD***
+# Test. Listen for the models you own, # is wild card. HomeSensors sets topics up like rtl_433/model/id
+# mosquitto_sub -h localhost -t "rtl_433/Acurite-986/#" -t "rtl_433/Acurite-609TXC/149" -u homesensors_web -P ***PASSWORD***
 
 # Setup zigbee2mqtt dependencies (runs on nodejs)
 sudo apt-get update

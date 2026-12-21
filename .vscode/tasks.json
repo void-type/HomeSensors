@@ -66,25 +66,6 @@
       "hide": true
     },
     {
-      "label": "build-debug-service",
-      "command": "dotnet",
-      "args": ["build"],
-      "options": {
-        "cwd": "./src/HomeSensors.Service/"
-      },
-      "type": "shell",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared",
-        "showReuseMessage": true,
-        "clear": false,
-        "group": "build"
-      },
-      "hide": true
-    },
-    {
       "label": "format",
       "command": "./format.ps1",
       "options": {
@@ -282,23 +263,6 @@
         "watch-web-client-with-build",
         "watch-web-server-with-client-build"
       ]
-    },
-    {
-      "label": "watch-service",
-      "command": "./watchService.ps1",
-      "options": {
-        "cwd": "./build"
-      },
-      "type": "shell",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared",
-        "showReuseMessage": true,
-        "clear": false,
-        "group": "watch"
-      }
     },
     {
       "label": "create-db-migration",

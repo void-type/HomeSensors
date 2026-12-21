@@ -1,5 +1,4 @@
-﻿using HomeSensors.Model.Notifications;
-using HomeSensors.Model.Temperature.Repositories;
+﻿using HomeSensors.Model.Temperature.Repositories;
 using HomeSensors.Model.Temperature.Services;
 using HomeSensors.Model.Temperature.Workers;
 using Microsoft.Extensions.Configuration;
@@ -15,8 +14,6 @@ public static class DependencyInjection
         services.AddScoped<TemperatureReadingRepository>();
         services.AddScoped<TemperatureDeviceRepository>();
         services.AddScoped<TemperatureLocationRepository>();
-
-        services.AddSingleton<ITemperatureHubNotifier, NoOpTemperatureHubNotifier>();
 
         var workersConfig = config.GetSection("Workers");
 
