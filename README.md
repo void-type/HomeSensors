@@ -92,6 +92,14 @@ Run the web and service deploy scripts from the code repo to get the code and se
 
 The web app should come online after the deployment and apply any migrations. Load the site once if it's idle, then hit enter on your "Get-Service" prompt to start the service.
 
+## Maintenance
+
+`build/cleanup/removeDuplicateSnapshots.ps1` removes camera snapshots that repeat the one before them, along with their thumbnails. Run it on the server with the snapshots folder and the thumbnail cache, first with `-WhatIf`:
+
+```powershell
+./build/cleanup/removeDuplicateSnapshots.ps1 -OriginalsPath <snapshots> -ThumbnailsPath <thumbnail cache> -WhatIf
+```
+
 ## Authentication
 
 Sign-in uses OpenID Connect with a cookie session, so any provider with a discovery document works (Google, Pocket ID, Authentik, Keycloak, and others). The provider proves who someone is and the app's own user list decides who has access. Manage the list from the user menu. The first user comes from `Authentication:BootstrapEmails`, which adds missing emails at startup. Bootstrap users are permanent: the app can't delete them or change their email until you remove them from the setting and restart.
