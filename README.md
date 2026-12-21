@@ -92,6 +92,14 @@ Run the web and service deploy scripts from the code repo to get the code and se
 
 The web app should come online after the deployment and apply any migrations. Load the site once if it's idle, then hit enter on your "Get-Service" prompt to start the service.
 
+## Maintenance
+
+`build/cleanup/removeDuplicateSnapshots.ps1` removes camera snapshots that repeat the one before them, along with their thumbnails. Run it on the server with the snapshots folder and the thumbnail cache, first with `-WhatIf`:
+
+```powershell
+./build/cleanup/removeDuplicateSnapshots.ps1 -OriginalsPath <snapshots> -ThumbnailsPath <thumbnail cache> -WhatIf
+```
+
 ## Authentication
 
 Sign-in uses OpenID Connect with a cookie session, so any provider with a discovery document works (Google, Pocket ID, Authentik, Keycloak, and others). The provider proves who someone is and the app's own user list decides who has access. Manage the list from the user menu. The first user comes from `Authentication:BootstrapEmails`, which adds missing emails at startup. Bootstrap users are permanent: the app can't delete them or change their email until you remove them from the setting and restart.
@@ -117,9 +125,13 @@ The web app can run behind a proxy that ends TLS, such as Caddy. It reads `X-For
 
 ## Health Check
 
-`GET /health` on the web app returns 200 when healthy and 503 when unhealthy. The JSON body lists each check. Anyone can request it so external monitors work without signing in, but the description and any error message of each check are only included for signed-in users, including a request with an API key. VoidCore 18 hides them by default; `MapHealthEndpoint(includeDetails: HealthCheckDetails.AuthenticatedUsers)` in `Program.cs` turns them on for signed-in users.
+`GET /health` on the web app returns 200 when healthy or degraded and 503 when unhealthy. A monitor has to read `status` in the JSON body to catch a degraded check. The body lists each check. Anyone can request it so external monitors work without signing in, but the description and any error message of each check are only included for signed-in users, including a request with an API key. VoidCore 18 hides them by default; `MapHealthEndpoint(includeDetails: HealthCheckDetails.AuthenticatedUsers)` in `Program.cs` turns them on for signed-in users.
 
 - `database` verifies the database connection.
-- `temperature-readings` verifies that a reading was recorded recently. Because the service has no endpoint of its own, this also detects a stopped service or MQTT worker. Configure it under `HealthChecks` (see appsettings.example.json). The defaults are enabled with a 30 minute limit.
+- `temperature-readings` verifies that a reading was recorded recently. Because the service has no endpoint of its own, this also detects a stopped service or MQTT worker. The default limit is 30 minutes (`MaxReadingAgeMinutes`).
+- `temperature-summaries` reports degraded when a reading is still unsummarized `SummaryGraceDays` (default 1) after `Workers:SummarizeTemperatureReadings:SummarizeCutoffDays`. Use at least 1 grace day. If the service runs the workers, give the web app the same cutoff.
+- `camera-snapshots` reports degraded when a camera that isn't hidden has no snapshot newer than `MaxSnapshotAgeMinutes` (default 240). The folder scan is reused for `SnapshotScanCacheSeconds` (default 60). The upload rejects an image identical to the camera's previous snapshot, so a camera that keeps sending the same picture counts as stale. Snapshot file names hold the uploader's local time, so run the web app in the same time zone, for example by setting `TZ` in a container.
+
+The last three checks are on by default. Turn them off and set their limits under `HealthChecks` (see appsettings.example.json).
 
 The error messages can include server names, so only expose this endpoint to trusted monitors.

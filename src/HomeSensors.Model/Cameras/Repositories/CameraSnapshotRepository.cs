@@ -90,7 +90,7 @@ public class CameraSnapshotRepository(HomeSensorsContext data, ThumbnailService 
     /// <summary>
     /// Upload a new original snapshot file for a camera. Thumbnails are not generated during upload.
     /// Returns a failure if the camera is not found, the file extension is unsupported, the timestamp
-    /// is invalid, or a file for the same camera and timestamp already exists.
+    /// is invalid, the image is identical to the previous snapshot, or a file for the same camera and timestamp already exists.
     /// </summary>
     public async Task<IResult<EntityMessage<string>>> UploadAsync(CameraSnapshotUploadRequest request, CancellationToken cancellationToken)
     {
@@ -138,12 +138,58 @@ public class CameraSnapshotRepository(HomeSensorsContext data, ThumbnailService 
         // The fileName is built from a validated extension, a parsed timestamp, and a DB-derived slug — none are user-controlled.
         var destPath = Path.Combine(camera.SnapshotsPath, fileName).GetSafeFilePath("_");
 
-        if (!await TryCreateFileAsync(destPath, request.FileContent, cancellationToken))
+        return await SaveSnapshotAsync(camera.SnapshotsPath, destPath, fileName, timestampSegment, request.FileContent, cancellationToken);
+    }
+
+    private static async Task<IResult<EntityMessage<string>>> SaveSnapshotAsync(string snapshotsPath, string destPath, string fileName, string timestampSegment, Stream fileContent, CancellationToken cancellationToken)
+    {
+        using var content = new MemoryStream();
+        await fileContent.CopyToAsync(content, cancellationToken);
+
+        // An uploader that couldn't take a new picture can send its last one again. Storing it would hide that the camera is down.
+        var repeatedFileName = await FindRepeatedSnapshotAsync(snapshotsPath, fileName, content.ToArray(), cancellationToken);
+
+        if (repeatedFileName is not null)
+        {
+            return Result.Fail<EntityMessage<string>>(new Failure($"This image is identical to the previous snapshot '{repeatedFileName}'.", "file"));
+        }
+
+        content.Position = 0;
+
+        if (!await TryCreateFileAsync(destPath, content, cancellationToken))
         {
             return Result.Fail<EntityMessage<string>>(new Failure($"A snapshot for this camera at timestamp '{timestampSegment}' already exists.", "timestamp"));
         }
 
         return Result.Ok(EntityMessage.Create("Snapshot uploaded.", fileName));
+    }
+
+    /// <summary>
+    /// The name of the snapshot taken just before the new one if it holds the same image, otherwise null.
+    /// </summary>
+    private static async Task<string?> FindRepeatedSnapshotAsync(string snapshotsPath, string newFileName, byte[] content, CancellationToken cancellationToken)
+    {
+        var newTime = CameraHelpers.ParseTimestamp(newFileName);
+
+        var previous = CameraHelpers.GetSnapshotFileNames(snapshotsPath)
+            .Where(x => CameraHelpers.ParseTimestamp(x) < newTime)
+            .MaxBy(CameraHelpers.ParseTimestamp);
+
+        if (previous is null)
+        {
+            return null;
+        }
+
+        var previousPath = Path.Combine(snapshotsPath, previous);
+
+        if (new FileInfo(previousPath).Length != content.Length)
+        {
+            return null;
+        }
+
+        var previousContent = await File.ReadAllBytesAsync(previousPath, cancellationToken);
+
+        return content.AsSpan().SequenceEqual(previousContent) ? previous : null;
     }
 
     private static async Task<bool> TryCreateFileAsync(string path, Stream content, CancellationToken cancellationToken)
