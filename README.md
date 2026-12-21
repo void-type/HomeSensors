@@ -122,7 +122,7 @@ The web app can run behind a proxy that ends TLS, such as Caddy. It reads `X-For
 - `database` verifies the database connection.
 - `temperature-readings` verifies that a reading was recorded recently. Because the service has no endpoint of its own, this also detects a stopped service or MQTT worker. The default limit is 30 minutes (`MaxReadingAgeMinutes`).
 - `temperature-summaries` reports degraded when a reading is still unsummarized `SummaryGraceDays` (default 1) after `Workers:SummarizeTemperatureReadings:SummarizeCutoffDays`. Use at least 1 grace day. If the service runs the workers, give the web app the same cutoff.
-- `camera-snapshots` reports degraded when a camera that isn't hidden has no snapshot newer than `MaxSnapshotAgeMinutes` (default 240). The folder scan is reused for `SnapshotScanCacheSeconds` (default 60). Snapshot file names hold the uploader's local time, so run the web app in the same time zone, for example by setting `TZ` in a container.
+- `camera-snapshots` reports degraded when a camera that isn't hidden has no snapshot newer than `MaxSnapshotAgeMinutes` (default 240). The folder scan is reused for `SnapshotScanCacheSeconds` (default 60). The upload rejects an image identical to the camera's previous snapshot, so a camera that keeps sending the same picture counts as stale. Snapshot file names hold the uploader's local time, so run the web app in the same time zone, for example by setting `TZ` in a container.
 
 The last three checks are on by default. Turn them off and set their limits under `HealthChecks` (see appsettings.example.json).
 

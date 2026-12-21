@@ -94,16 +94,6 @@ actions:
                 instead of always taking 3 snapshots.
             - condition: template
               value_template: '{{ camera_entity.endswith(''_clear'') }}'
-            # Don't upload the last run's image when every attempt failed. It would get a new timestamp, and the
-            # camera-snapshots health check would never see that the camera is down.
-            - action: shell_command.homesensors_get_snapshot_mtime
-              data:
-                file: '{{ snapshot_file }}'
-              response_variable: snapshot_mtime_final_response
-            - condition: template
-              value_template: >-
-                {{ snapshot_mtime_final_response.stdout | int(0) !=
-                snapshot_mtime_baseline | int(0) }}
             - variables:
                 camera_slug: |-
                   {{ camera_entity
