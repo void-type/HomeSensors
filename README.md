@@ -72,7 +72,7 @@ Run the web deploy script from the code repo to get the code and settings on an 
 
 On the app server, run `build/setupWebServer.ps1` to enable IIS, then `build/setupWebSite.ps1` to make the website. The workers run inside the web app, so IIS has to keep it running: the script sets the app pool to always running with no idle timeout or scheduled recycle, turns off overlapped recycle, and preloads the site.
 
-The first start creates the database (see the database section above).
+The first start creates the database (see the database section above). On the first deploy, the deploy script's health warning is expected because the site doesn't exist yet.
 
 ## Deploy updates
 
