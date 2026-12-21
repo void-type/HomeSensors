@@ -1,0 +1,37 @@
+@using VoidCore.AspNet.Configuration
+@inject WebApplicationSettings appConfig
+@{
+    Layout = "_Layout";
+}
+
+@* Layout for server-rendered pages outside the Vue app, such as errors and sign-in messages. *@
+
+@section Style
+{
+    <partial name="_AppStyles" model="false" />
+}
+
+<div class="d-flex flex-column min-vh-100">
+    <header class="navbar navbar-dark bg-secondary">
+        <nav class="container-xxl">
+            @* Plain text, not a link: going home from "Signed out" would sign the user straight back in. *@
+            <span class="navbar-brand">
+                <img src="~/img/logo.svg" alt="" width="24" height="24" class="d-inline-block align-text-top" />
+                @appConfig.Name
+            </span>
+        </nav>
+    </header>
+
+    <main class="container-xxl flex-grow-1 py-5 text-center">
+        @RenderBody()
+    </main>
+
+    <footer class="border-top text-center py-3">
+        <div>
+            <a href="https://github.com/void-type/HomeSensors">HomeSensors is open source!</a>
+        </div>
+        <div>
+            Logo from <a href="https://www.svgrepo.com/svg/230960/home-real-estate">svgrepo.com</a>
+        </div>
+    </footer>
+</div>
