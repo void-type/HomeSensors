@@ -25,6 +25,15 @@ try {
     ROBOCOPY "$webReleaseFolder" "$webDirectoryProduction" /MIR /XF "$webDirectoryProduction\app_offline.htm"
     Copy-Item -Path "$webSettingsProduction" -Destination $webDirectoryProduction
     Remove-Item -Path "$webDirectoryProduction\app_offline.htm"
+
+    # The background workers don't run until the app gets a request.
+    $baseUrl = (Get-Content -Path $webSettingsProduction -Raw | ConvertFrom-Json).BaseUrl
+
+    try {
+      Invoke-WebRequest -Uri "$($baseUrl.TrimEnd('/'))/health" -TimeoutSec 120 | Out-Null
+    } catch {
+      Write-Warning "The app did not answer $baseUrl/health successfully. Check it, because the workers may not be running. $_"
+    }
   }
 
 } finally {

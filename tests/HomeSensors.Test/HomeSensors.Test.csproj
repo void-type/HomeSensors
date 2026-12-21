@@ -21,6 +21,5 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HomeSensors.Web\HomeSensors.Web.csproj" />
-    <ProjectReference Include="..\..\src\HomeSensors.Service\HomeSensors.Service.csproj" />
   </ItemGroup>
 </Project>

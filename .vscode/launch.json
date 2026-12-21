@@ -40,17 +40,6 @@
       }
     },
     {
-      "name": "Service",
-      "type": "coreclr",
-      "request": "launch",
-      "preLaunchTask": "build-debug-service",
-      "program": "${workspaceFolder}/src/HomeSensors.Service/bin/Debug/net10.0/HomeSensors.Service.dll",
-      "args": [],
-      "cwd": "${workspaceFolder}/src/HomeSensors.Service",
-      "console": "internalConsole",
-      "stopAtEntry": false
-    },
-    {
       "name": ".NET Core Attach",
       "type": "coreclr",
       "request": "attach",

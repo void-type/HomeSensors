@@ -79,7 +79,7 @@ public partial class MqttTemperaturesWorker : BackgroundService
             {
                 await Task.Delay(300000, stoppingToken);
 
-                // Every 5 minutes, refresh topics (in case the job is running as a service and won't be notified of device changes).
+                // Every 5 minutes, refresh topics to pick up device changes.
                 await RefreshTopicSubscriptionsAsync();
             }
         }

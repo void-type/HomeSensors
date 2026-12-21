@@ -31,11 +31,17 @@ if ([string]::IsNullOrWhiteSpace($Domain)) {
 
 $appPool = New-WebAppPool -Name $Domain
 $appPool.managedRuntimeVersion = ""
+# The app runs the background workers, so IIS must keep it running without waiting for requests.
 $appPool.StartMode = 'AlwaysRunning'
+$appPool.ProcessModel.IdleTimeout = [TimeSpan]::Zero
+# A recycle forgets which alerts were already sent, and an overlapped one runs two sets of workers at once.
+$appPool.Recycling.PeriodicRestart.Time = [TimeSpan]::Zero
+$appPool.Recycling.DisallowOverlappingRotation = $true
 $appPool.ProcessModel.LoadUserProfile = $true
 $appPool | Set-Item
 
 New-WebSite -Name $Domain -Port 80 -HostHeader $Domain -PhysicalPath $PhysicalPath -ApplicationPool $appPool.Name
+Set-ItemProperty -Path "IIS:\Sites\$Domain" -Name applicationDefaults.preloadEnabled -Value $true
 
 New-WebBinding -Name $Domain -IPAddress "*" -Port 443 -HostHeader $Domain -Protocol "https" -SslFlags 1
 $httpsBinding = Get-WebBinding -Name $Domain -Port 443 -Protocol "https"
@@ -43,4 +49,4 @@ $httpsBinding.AddSslCertificate($CertificateThumbprint, "my")
 
 $envName = ((Get-Item "$PhysicalPath/appSettings.*.json")[0].Name -split '\.')[1]
 Add-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -location $Domain -filter "system.webServer/aspNetCore/environmentVariables" -name "." -value @{name='ASPNETCORE_ENVIRONMENT';value=$envName}
-Add-WebConfigurationLock -pspath 'MACHINE/WEBROOT/APPHOST' -location $Domain -filter "system.webServer/aspNetCore/environmentVariables/environmentVariable[@name='ASPNETCORE_ENVIRONMENT' and @value=$envName]" -type general
+Add-WebConfigurationLock -pspath 'MACHINE/WEBROOT/APPHOST' -location $Domain -filter "system.webServer/aspNetCore/environmentVariables/environmentVariable[@name='ASPNETCORE_ENVIRONMENT' and @value='$envName']" -type general

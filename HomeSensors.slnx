@@ -1,7 +1,6 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/HomeSensors.Model/HomeSensors.Model.csproj" />
-    <Project Path="src/HomeSensors.Service/HomeSensors.Service.csproj" />
     <Project Path="src/HomeSensors.Web/HomeSensors.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -1,5 +1,4 @@
 ﻿using HomeSensors.Model.ApiKeys.Repositories;
-using HomeSensors.Model.Auth;
 using HomeSensors.Model.Cameras;
 using HomeSensors.Model.Categories.Repositories;
 using HomeSensors.Model.Data;
@@ -15,7 +14,6 @@ using HomeSensors.Model.WaterLeak;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using MQTTnet;
 using System.Net.Http.Headers;
 using VoidCore.Model.Configuration;
@@ -40,8 +38,6 @@ public static class DependencyInjection
 
         services.AddScoped<CategoryRepository>();
         services.AddScoped<EmailRecipientRepository>();
-        // The web app registers its own list first. The service has no sign-in, so it has no bootstrap users.
-        services.TryAddSingleton(new BootstrapUsers([]));
         services.AddScoped<UserRepository>();
         services.AddScoped<ApiKeyRepository>();
 

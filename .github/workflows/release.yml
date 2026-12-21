@@ -17,7 +17,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/build.yml
 
-  # The apps are deployed from a local build, so a release is only a tag and notes. GitHub adds the source archives.
+  # The app is deployed from a local build, so a release is only a tag and notes. GitHub adds the source archives.
   release:
     needs: build
     runs-on: ubuntu-latest
