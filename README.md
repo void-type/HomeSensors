@@ -13,7 +13,7 @@ HomeSensors.Web - A web app that gathers the data and works with it.
 Background workers:
 
 - Gathers temperature data from an external MQTT feed using MQTTnet.
-    - Can auto discover new devices if subscribed to a parent topic such as "rtl_433/#" or a make/model like "rtl_433/Acurite-986/#". You just need to add a location once the device is discovered. To disable auto-discovery, subscribe to your particular device's feed.
+    - To add a device, find its topic under Admin > MQTT discovery, which accepts wildcards such as "rtl_433/#". Then add a temperature device with that exact topic and give it a location. Readings from other topics are ignored.
     - There are scripts to setup an SDR, RTL_433 and Mosquitto on a Raspberry PI in the build folder.
     - Home Assistant entities can be published to the same feed. See the automation in `build/home-assistant`.
 - Performs temperature limit checks per-location. Will notify via email when limit is exceeded.
@@ -70,7 +70,7 @@ Run `./build/build.ps1`.
 
 Run the web deploy script from the code repo to get the code and settings on an app server with .NET, SQL Server and IIS. For the deployment script to work, you'll need the file shares for the deployed files and settings. I use Windows File Shares. You can adjust these paths in the `buildSettings.ps1` script.
 
-On the app server, run `build/setupWebServer.ps1` to enable IIS, then `build/setupWebSite.ps1` to make the website. The workers run inside the web app, so IIS has to keep it running: the script sets the app pool to always running with no idle timeout, and preloads the site.
+On the app server, run `build/setupWebServer.ps1` to enable IIS, then `build/setupWebSite.ps1` to make the website. The workers run inside the web app, so IIS has to keep it running: the script sets the app pool to always running with no idle timeout or scheduled recycle, turns off overlapped recycle, and preloads the site.
 
 The first start creates the database (see the database section above).
 
@@ -80,6 +80,8 @@ CI runs on [GitHub Actions](https://github.com/void-type/HomeSensors/actions/wor
 
 Run `./build/build.ps1`, then `./build/deployWebToProduction.ps1`.
 
+The deploy script requests `/health` afterward, because IIS doesn't preload the app again after a deploy and the workers stay stopped until a request arrives.
+
 Migrations are applied when the web app starts after deployment. Be sure to try these in a test environment in case there's data loss!
 
 ### Upgrading from version 20 or older
@@ -88,12 +90,14 @@ Version 21 removes HomeSensors.Service. The web app runs all of the workers.
 
 1. On the server, stop and delete the service. Running both records data twice and sends duplicate emails.
 
+   Use PowerShell 7 as an administrator.
+
    ```powershell
    Stop-Service HomeSensors; Remove-Service HomeSensors
    ```
 
-2. In the web app's production settings, make sure `Mqtt`, `HomeAssistant`, `Notifications` and `Workers` hold what the service's settings had. The thermostat worker's section is `Workers:HvacActions`.
-3. Make sure IIS keeps the web app running. For a site made before version 21, enable the `IIS-ApplicationInit` Windows feature, set the app pool's start mode to `AlwaysRunning` and its idle timeout to 0, and turn on preload for the site.
+2. In the web app's production settings, make sure `Mqtt`, `HomeAssistant`, `Notifications` and `Workers` hold what the service's settings had, and that no worker the service ran has `IsEnabled` set to `false`. Edit the settings file that the deploy script copies, not the deployed copy. The thermostat worker's section is `Workers:HvacActions`.
+3. Make sure IIS keeps the web app running. For a site made before version 21, enable the `IIS-ApplicationInit` Windows feature, set the app pool's start mode to `AlwaysRunning`, its idle timeout and regular recycle interval to 0, and disable overlapped recycle. Then turn on preload for the site. Overlapped recycle would run two sets of workers at once.
 4. Delete the service's deployed folder and settings.
 
 ## Maintenance
