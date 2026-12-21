@@ -2,7 +2,6 @@
 import type { HTMLInputEvent } from '@/models/HTMLInputEvent';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { storeToRefs } from 'pinia';
-import logoSvg from '@/img/logo.svg';
 import ApiHelper from '@/models/ApiHelper';
 import useAppStore from '@/stores/appStore';
 import useMessageStore from '@/stores/messageStore';
@@ -23,7 +22,7 @@ async function signOut() {
     <nav class="container-xxl">
       <router-link :to="{ name: 'home' }" class="navbar-brand">
         <img
-          :src="logoSvg"
+          src="/img/logo.svg"
           alt="logo"
           class="d-inline-block align-text-top"
           width="24"
