@@ -13,9 +13,9 @@ shellEmulator: true
 
 # Patched versions of transitive dependencies with known advisories. Remove an entry once its parent requires a patched version.
 overrides:
-  '@eslint/config-array>minimatch': ^11.0.4
-  '@typescript-eslint/typescript-estree>minimatch': ^11.0.4
-  eslint>minimatch: ^11.0.4
+  '@eslint/config-array>minimatch': ^11.0.25
+  '@typescript-eslint/typescript-estree>minimatch': ^11.0.25
+  eslint>minimatch: ^11.0.25
   micromark-extension-math>katex: ^0.19.1
   oxfmt>tinypool: ^2.2.0
 # Dependency build scripts are blocked unless listed here. An install fails when a dependency has an unlisted build script.
